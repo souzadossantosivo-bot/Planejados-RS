@@ -1,0 +1,3952 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONTE CERTO - Planejador Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-color: #1a1a24;
+            --panel-bg: #22222e;
+            --accent-color: #ff5533;
+            --accent-hover: #ff6644;
+            --text-color: #e0e0e0;
+            --border-color: #333344;
+            --radius: 8px;
+            --transition: 0.2s ease;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Sidebar Esquerda */
+        .sidebar-left {
+            width: 200px;
+            min-width: 200px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 14px;
+            gap: 10px;
+            overflow-y: auto;
+            z-index: 2;
+        }
+
+        .sidebar-left::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-left::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-left::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .brand span {
+            color: var(--accent-color);
+        }
+
+        .menu-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #777;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .btn-menu {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-color);
+            padding: 7px 10px;
+            border-radius: 6px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .btn-menu:hover {
+            background: rgba(255, 85, 51, 0.15);
+            border-color: var(--accent-color);
+        }
+        .btn-menu.active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+            width: 100%;
+        }
+        .btn-danger:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+
+        .btn-save {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+            width: 100%;
+        }
+        .btn-save:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+
+        .upgrade-btn {
+            margin-top: auto;
+            background: linear-gradient(135deg, #ff5533, #ff8833);
+            border: none;
+            color: #fff;
+            padding: 10px;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+        .upgrade-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* Viewport */
+        .viewport {
+            flex: 1;
+            position: relative;
+            background-color: #0d0d14;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .viewport-controls {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool {
+            background: rgba(34, 34, 46, 0.85);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            backdrop-filter: blur(4px);
+        }
+        .btn-tool:hover {
+            border-color: var(--accent-color);
+            background: rgba(255, 85, 51, 0.15);
+        }
+        .btn-tool.active {
+            border-color: var(--accent-color);
+            background: rgba(255, 85, 51, 0.25);
+        }
+
+        /* Sidebar Direita */
+        .sidebar-right {
+            width: 520px;
+            min-width: 520px;
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            z-index: 2;
+        }
+
+        .sidebar-right::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-right::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-right::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .config-group label {
+            font-size: 0.7rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-toggle-group {
+            display: flex;
+            background: var(--bg-color);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 3px;
+            flex-wrap: wrap;
+        }
+
+        .btn-toggle {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            padding: 5px 4px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 35px;
+        }
+        .btn-toggle.active {
+            background: var(--accent-color);
+            color: #fff;
+        }
+        .btn-toggle:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .input-field label {
+            font-size: 0.6rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .input-field input,
+        .input-field select {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            width: 100%;
+            transition: var(--transition);
+        }
+        .input-field input:focus,
+        .input-field select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        .input-field input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-field input[type="number"]::-webkit-outer-spin-button,
+        .input-field input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Switch */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .switch-container span {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #444;
+            transition: 0.3s;
+            border-radius: 20px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .switch input:checked+.slider {
+            background-color: var(--accent-color);
+        }
+
+        .switch input:checked+.slider::before {
+            transform: translateX(20px);
+        }
+
+        /* Cores */
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 4px 0;
+        }
+
+        .color-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.active {
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .color-swatch .check {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 12px;
+            display: none;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .color-swatch.active .check {
+            display: block;
+        }
+
+        /* MDF Brands */
+        .mdf-brands {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .mdf-brand {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .mdf-brand:hover {
+            border-color: var(--accent-color);
+        }
+
+        .mdf-brand.active {
+            border-color: var(--accent-color);
+            background: rgba(255, 85, 51, 0.1);
+        }
+
+        .mdf-brand .name {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .mdf-brand .sub {
+            font-size: 0.55rem;
+            color: #888;
+        }
+
+        .mdf-brand .color-preview {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 2px auto;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Plano de Corte */
+        .cutting-info {
+            background: var(--bg-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .cutting-info .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.75rem;
+        }
+
+        .cutting-info .row:last-child {
+            border-bottom: none;
+        }
+
+        .cutting-info .total {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+
+        .cutting-info .success {
+            color: var(--success);
+        }
+
+        .cutting-info .warning {
+            color: var(--warning);
+        }
+
+        .btn-export {
+            margin-top: auto;
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .btn-export:hover {
+            background: var(--accent-hover);
+            transform: scale(1.01);
+        }
+
+        .sub-option {
+            padding-left: 10px;
+            border-left: 2px solid var(--accent-color);
+            margin-top: 3px;
+        }
+
+        .color-selector-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .color-selector-group label {
+            font-size: 0.7rem;
+            color: #aaa;
+            min-width: 50px;
+        }
+
+        .color-selector-group .color-swatch {
+            width: 24px;
+            height: 24px;
+        }
+
+        .pieces-list {
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.7rem;
+        }
+
+        .pieces-list .piece-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 4px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pieces-list .piece-item .name {
+            color: #aaa;
+        }
+
+        .pieces-list .piece-item .qty {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .sheet-visual {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 4px;
+            padding: 4px;
+            background: var(--bg-color);
+            border-radius: 4px;
+            min-height: 40px;
+        }
+
+        .sheet-piece {
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 0.5rem;
+            padding: 2px 4px;
+            border-radius: 2px;
+            text-align: center;
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        .sheet-piece:hover {
+            opacity: 1;
+        }
+
+        .saved-projects {
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .saved-project-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            background: var(--bg-color);
+            border-radius: 4px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .saved-project-item:hover {
+            background: var(--border-color);
+        }
+
+        .saved-project-item .name {
+            font-size: 0.75rem;
+            color: #fff;
+        }
+
+        .saved-project-item .date {
+            font-size: 0.6rem;
+            color: #888;
+        }
+
+        .saved-project-item .delete-btn {
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.7rem;
+            background: none;
+            border: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-color);
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 6px 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .handle-preview {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 8px;
+            background: var(--bg-color);
+            border-radius: 6px;
+            margin-top: 4px;
+        }
+
+        .handle-preview .handle-icon {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Stepper */
+        .stepper-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-color);
+            border-radius: 4px;
+            padding: 2px;
+        }
+
+        .stepper-control button {
+            background: var(--border-color);
+            border: none;
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stepper-control button:hover {
+            background: var(--accent-color);
+        }
+
+        .stepper-control input {
+            width: 50px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.85rem;
+            padding: 4px;
+        }
+
+        .stepper-control input:focus {
+            outline: none;
+        }
+
+        .stepper-control .value-display {
+            min-width: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+
+        .profile-config {
+            background: var(--bg-color);
+            border-radius: 4px;
+            padding: 8px;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar-right {
+                width: 420px;
+                min-width: 420px;
+            }
+            .mdf-brands {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar-left {
+                width: 160px;
+                min-width: 160px;
+                padding: 10px 8px;
+            }
+            .sidebar-right {
+                width: 360px;
+                min-width: 360px;
+                padding: 10px 12px;
+            }
+            .brand {
+                font-size: 1rem;
+            }
+            .btn-menu {
+                font-size: 0.7rem;
+                padding: 5px 8px;
+            }
+            .mdf-brands {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar-left {
+                width: 100%;
+                min-width: unset;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 6px 10px;
+                gap: 4px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: 120px;
+                overflow-y: auto;
+            }
+            .sidebar-left .brand {
+                width: 100%;
+                margin-bottom: 2px;
+                font-size: 0.9rem;
+            }
+            .sidebar-left .menu-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 3px;
+            }
+            .sidebar-left .menu-title {
+                display: none;
+            }
+            .btn-menu {
+                padding: 4px 8px;
+                font-size: 0.7rem;
+                width: auto;
+            }
+            .upgrade-btn {
+                display: none;
+            }
+            .sidebar-right {
+                width: 100%;
+                min-width: unset;
+                max-height: 200px;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                flex-shrink: 0;
+            }
+            .viewport {
+                flex: 1;
+                min-height: 0;
+            }
+            .viewport-controls {
+                top: 6px;
+                right: 6px;
+                gap: 4px;
+            }
+            .btn-tool {
+                padding: 4px 8px;
+                font-size: 0.65rem;
+            }
+            .mdf-brands {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js">
+    </script>
+</head>
+<body>
+
+    <!-- Sidebar Esquerda -->
+    <div class="sidebar-left">
+        <div class="brand">MONTE <span>CERTO</span></div>
+
+        <button class="btn-save" id="btn-save-project">💾 Salvar Projeto</button>
+        <button class="btn-primary" id="btn-load-project">📂 Abrir Projeto</button>
+        <button class="btn-danger" id="btn-delete-project">🗑️ Apagar Projeto</button>
+
+        <div class="menu-group">
+            <div class="menu-title">Projetos Salvos</div>
+            <div class="saved-projects" id="saved-projects">
+                <span style="font-size:0.7rem;color:#888;">Nenhum projeto salvo</span>
+            </div>
+        </div>
+
+        <div class="menu-group">
+            <div class="menu-title">Ambientes</div>
+            <button class="btn-menu active" data-environment="kitchen">Cozinha</button>
+            <button class="btn-menu" data-environment="living">Sala</button>
+            <button class="btn-menu" data-environment="bedroom">Quarto</button>
+            <button class="btn-menu" data-environment="closet">Closet</button>
+            <button class="btn-menu" data-environment="bathroom">Banheiro</button>
+        </div>
+
+        <div class="menu-group">
+            <div class="menu-title">Módulos</div>
+            <button class="btn-menu active" data-module="upper">Arm. Superior</button>
+            <button class="btn-menu" data-module="lower">Arm. Inferior</button>
+            <button class="btn-menu" data-module="drawer">Gaveteiro</button>
+            <button class="btn-menu" data-module="wardrobe">Guarda-Roupa</button>
+            <button class="btn-menu" data-module="tvpanel">Painel TV</button>
+            <button class="btn-menu" data-module="panelwall">Painel Parede</button>
+            <button class="btn-menu" data-module="rack">Rack TV</button>
+            <button class="btn-menu" data-module="nightstand">Criado Mudo</button>
+            <button class="btn-menu" data-module="bathroom">Gabinete</button>
+            <button class="btn-menu" data-module="closetL">Closet L</button>
+            <button class="btn-menu" data-module="closetU">Closet U</button>
+        </div>
+
+        <button class="upgrade-btn">⭐ UPGRADE PRO</button>
+    </div>
+
+    <!-- Viewport -->
+    <div class="viewport">
+        <div class="viewport-controls">
+            <button class="btn-tool" id="btn-view-mode">🎯 3D</button>
+            <button class="btn-tool" id="btn-reset-camera">📐 Enquadrar</button>
+            <button class="btn-tool" id="btn-open-doors">🚪 Portas</button>
+            <button class="btn-tool" id="btn-open-drawers">📤 Gavetas</button>
+        </div>
+        <div id="canvas-container"></div>
+    </div>
+
+    <!-- Sidebar Direita -->
+    <div class="sidebar-right">
+        <div class="menu-title" style="font-size:0.7rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">Configurações</div>
+
+        <!-- Módulo Atual -->
+        <div class="config-group">
+            <label>Módulo Atual</label>
+            <div style="background:var(--bg-color); padding:6px 10px; border-radius:4px; font-weight:bold; color:var(--accent-color); font-size:0.9rem;" id="current-module-name">
+                Armário Superior
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-design">🎨 Design</button>
+            <button class="tab-btn" data-tab="tab-budget">💰 Orçamento</button>
+            <button class="tab-btn" data-tab="tab-cutting">✂️ Corte</button>
+        </div>
+
+        <!-- TAB DESIGN -->
+        <div class="tab-content active" id="tab-design">
+            <!-- Cores por parte -->
+            <div class="config-group">
+                <label>Cores do MDF</label>
+                <div class="color-selector-group">
+                    <label>Fundo:</label>
+                    <div class="color-swatch active" style="background:#f5f5f5;" data-color="#f5f5f5" data-part="back"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#d4a373;" data-color="#d4a373" data-part="back"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#8d6e63;" data-color="#8d6e63" data-part="back"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#2c3e50;" data-color="#2c3e50" data-part="back"><span class="check">✓</span></div>
+                </div>
+                <div class="color-selector-group">
+                    <label>Corpo:</label>
+                    <div class="color-swatch active" style="background:#e8e8e8;" data-color="#e8e8e8" data-part="body"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#d4a373;" data-color="#d4a373" data-part="body"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#5d4037;" data-color="#5d4037" data-part="body"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#1a1a2e;" data-color="#1a1a2e" data-part="body"><span class="check">✓</span></div>
+                </div>
+                <div class="color-selector-group">
+                    <label>Frente:</label>
+                    <div class="color-swatch active" style="background:#ffffff;" data-color="#ffffff" data-part="front"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#c0392b;" data-color="#c0392b" data-part="front"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#2980b9;" data-color="#2980b9" data-part="front"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#27ae60;" data-color="#27ae60" data-part="front"><span class="check">✓</span></div>
+                </div>
+            </div>
+
+            <!-- Marcas de MDF -->
+            <div class="config-group">
+                <label>Marca do MDF</label>
+                <div class="mdf-brands" id="mdf-brands">
+                    <div class="mdf-brand active" data-brand="floraplac">
+                        <div class="name">Floraplac</div>
+                        <div class="sub">FSP</div>
+                        <div class="color-preview" style="background:#8B7355;"></div>
+                    </div>
+                    <div class="mdf-brand" data-brand="duralex">
+                        <div class="name">Duralex</div>
+                        <div class="sub">DUR</div>
+                        <div class="color-preview" style="background:#A0522D;"></div>
+                    </div>
+                    <div class="mdf-brand" data-brand="guararapes">
+                        <div class="name">Guararapes</div>
+                        <div class="sub">GUA</div>
+                        <div class="color-preview" style="background:#8B7D6B;"></div>
+                    </div>
+                    <div class="mdf-brand" data-brand="placasbrasil">
+                        <div class="name">Placas Brasil</div>
+                        <div class="sub">PBR</div>
+                        <div class="color-preview" style="background:#A89070;"></div>
+                    </div>
+                    <div class="mdf-brand" data-brand="duratex">
+                        <div class="name">Duratex</div>
+                        <div class="sub">DTX</div>
+                        <div class="color-preview" style="background:#C4A882;"></div>
+                    </div>
+                    <div class="mdf-brand" data-brand="eucatex">
+                        <div class="name">Eucatex</div>
+                        <div class="sub">EUX</div>
+                        <div class="color-preview" style="background:#B8956A;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acabamento -->
+            <div class="config-group">
+                <label>Acabamento</label>
+                <div class="btn-toggle-group" id="texture-group">
+                    <button class="btn-toggle active" data-texture="smooth">Liso</button>
+                    <button class="btn-toggle" data-texture="wood">Madeira</button>
+                    <button class="btn-toggle" data-texture="rough">Rústico</button>
+                    <button class="btn-toggle" data-texture="gloss">Brilhante</button>
+                    <button class="btn-toggle" data-texture="matte">Fosco</button>
+                </div>
+            </div>
+
+            <!-- Espessura -->
+            <div class="config-group">
+                <label>Espessura MDF</label>
+                <div class="btn-toggle-group" id="thickness-group">
+                    <button class="btn-toggle" data-thickness="15">15mm</button>
+                    <button class="btn-toggle active" data-thickness="18">18mm</button>
+                    <button class="btn-toggle" data-thickness="25">25mm</button>
+                    <button class="btn-toggle" data-thickness="30">30mm</button>
+                </div>
+            </div>
+
+            <!-- Pés -->
+            <div class="config-group">
+                <label>Pés</label>
+                <div class="btn-toggle-group" id="feet-group">
+                    <button class="btn-toggle active" data-feet="none">Sem Pé</button>
+                    <button class="btn-toggle" data-feet="short">Pé Curto</button>
+                    <button class="btn-toggle" data-feet="tall">Pé Alto</button>
+                    <button class="btn-toggle" data-feet="adjustable">Ajustável</button>
+                </div>
+            </div>
+
+            <!-- Tamponamento -->
+            <div class="config-group">
+                <label>Tamponamento</label>
+                <div class="btn-toggle-group" id="tamping-group">
+                    <button class="btn-toggle active" data-tamping="none">Sem</button>
+                    <button class="btn-toggle" data-tamping="edge">Borda</button>
+                    <button class="btn-toggle" data-tamping="full">Total</button>
+                </div>
+            </div>
+
+            <!-- Tipo de Fundo -->
+            <div class="config-group">
+                <label>Tipo de Fundo</label>
+                <div class="btn-toggle-group" id="back-type-group">
+                    <button class="btn-toggle active" data-back-type="mdf">MDF</button>
+                    <button class="btn-toggle" data-back-type="hdf">HDF</button>
+                    <button class="btn-toggle" data-back-type="mdf3">MDF 3mm</button>
+                    <button class="btn-toggle" data-back-type="glass">Vidro</button>
+                </div>
+            </div>
+
+            <!-- Tipo de Corrediça -->
+            <div class="config-group">
+                <label>Corrediça</label>
+                <div class="btn-toggle-group" id="slide-group">
+                    <button class="btn-toggle active" data-slide="simple">Simples</button>
+                    <button class="btn-toggle" data-slide="ball">Esferas</button>
+                    <button class="btn-toggle" data-slide="soft">Soft Close</button>
+                    <button class="btn-toggle" data-slide="telescopic">Telescópica</button>
+                </div>
+            </div>
+
+            <!-- Tipo de Porta -->
+            <div class="config-group">
+                <label>Tipo de Porta</label>
+                <div class="btn-toggle-group" id="door-type-main">
+                    <button class="btn-toggle active" data-door-main="giratoria">Giratória</button>
+                    <button class="btn-toggle" data-door-main="basculante">Basculante</button>
+                </div>
+            </div>
+
+            <!-- Perfil Cava e Fechamento -->
+            <div class="config-group">
+                <label>Perfil Cava / Fechamento</label>
+                <div class="btn-toggle-group" id="profile-group">
+                    <button class="btn-toggle active" data-profile="none">Sem</button>
+                    <button class="btn-toggle" data-profile="cava">Cava</button>
+                    <button class="btn-toggle" data-profile="fechamento">Fechamento</button>
+                    <button class="btn-toggle" data-profile="ambos">Ambos</button>
+                </div>
+            </div>
+
+            <!-- Puxador -->
+            <div class="config-group">
+                <label>Puxador</label>
+                <div class="btn-toggle-group" id="handle-group">
+                    <button class="btn-toggle" data-handle="gola">Gola</button>
+                    <button class="btn-toggle active" data-handle="alca">Alça</button>
+                    <button class="btn-toggle" data-handle="barra">Barra</button>
+                    <button class="btn-toggle" data-handle="embutido">Embutido</button>
+                    <button class="btn-toggle" data-handle="minimal">Minimal</button>
+                    <button class="btn-toggle" data-handle="perfil">Perfil</button>
+                </div>
+                <div class="handle-preview">
+                    <div class="handle-icon" id="handle-preview">🔗</div>
+                    <span style="font-size:0.75rem;color:#888;">Preview do puxador</span>
+                </div>
+            </div>
+
+            <!-- Posição do Puxador -->
+            <div class="config-group">
+                <label>Posição do Puxador</label>
+                <div class="btn-toggle-group" id="handle-position-group">
+                    <button class="btn-toggle active" data-handle-pos="center">Centro</button>
+                    <button class="btn-toggle" data-handle-pos="top">Topo</button>
+                    <button class="btn-toggle" data-handle-pos="bottom">Base</button>
+                    <button class="btn-toggle" data-handle-pos="left">Esquerda</button>
+                    <button class="btn-toggle" data-handle-pos="right">Direita</button>
+                </div>
+            </div>
+
+            <!-- Dimensões -->
+            <div class="config-group">
+                <label>Medidas (cm)</label>
+                <div class="input-row">
+                    <div class="input-field">
+                        <label>ALTURA</label>
+                        <input type="number" id="inp-altura" value="75" min="20" max="300">
+                    </div>
+                    <div class="input-field">
+                        <label>LARGURA</label>
+                        <input type="number" id="inp-largura" value="80" min="20" max="300">
+                    </div>
+                    <div class="input-field">
+                        <label>PROF.</label>
+                        <input type="number" id="inp-prof" value="40" min="15" max="120">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configurações específicas por módulo -->
+            <div id="module-configs">
+                <!-- Armário Superior/Inferior -->
+                <div class="config-group module-config" data-module="upper" data-module="lower">
+                    <label>Vãos (1-6)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-spans">−</button>
+                        <input type="number" id="inp-spans" value="2" min="1" max="6">
+                        <button class="stepper-inc" data-target="inp-spans">+</button>
+                    </div>
+                    <div class="sub-option">
+                        <label>Portas por vão</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-doors-per-span">−</button>
+                            <input type="number" id="inp-doors-per-span" value="2" min="1" max="4">
+                            <button class="stepper-inc" data-target="inp-doors-per-span">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <label>Prateleiras por vão</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-shelves-per-span">−</button>
+                            <input type="number" id="inp-shelves-per-span" value="1" min="0" max="6">
+                            <button class="stepper-inc" data-target="inp-shelves-per-span">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gaveteiro -->
+                <div class="config-group module-config" data-module="drawer" style="display:none;">
+                    <label>Quantidade de Gavetas</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-drawers">−</button>
+                        <input type="number" id="inp-drawers" value="3" min="1" max="8">
+                        <button class="stepper-inc" data-target="inp-drawers">+</button>
+                    </div>
+                </div>
+
+                <!-- Guarda-Roupa -->
+                <div class="config-group module-config" data-module="wardrobe" style="display:none;">
+                    <label>Tipo de Porta</label>
+                    <div class="btn-toggle-group" id="door-type-group">
+                        <button class="btn-toggle active" data-door-type="reta">Giro</button>
+                        <button class="btn-toggle" data-door-type="correr">Correr</button>
+                    </div>
+                    <div class="sub-option">
+                        <label>Quantidade de Portas</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-wardrobe-doors">−</button>
+                            <input type="number" id="inp-wardrobe-doors" value="4" min="2" max="8">
+                            <button class="stepper-inc" data-target="inp-wardrobe-doors">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <label>Prateleiras Internas</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-wardrobe-shelves">−</button>
+                            <input type="number" id="inp-wardrobe-shelves" value="2" min="0" max="6">
+                            <button class="stepper-inc" data-target="inp-wardrobe-shelves">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <label>Gavetas Internas</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-wardrobe-drawers">−</button>
+                            <input type="number" id="inp-wardrobe-drawers" value="2" min="0" max="6">
+                            <button class="stepper-inc" data-target="inp-wardrobe-drawers">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel TV -->
+                <div class="config-group module-config" data-module="tvpanel" style="display:none;">
+                    <label>Tipo de Painel</label>
+                    <div class="btn-toggle-group" id="panel-type-group">
+                        <button class="btn-toggle active" data-panel-type="nichos">Com Nichos</button>
+                        <button class="btn-toggle" data-panel-type="sem-nichos">Sem Nichos</button>
+                        <button class="btn-toggle" data-panel-type="central">Nicho Central</button>
+                    </div>
+                    <div class="sub-option" id="tv-niche-config">
+                        <label>Configuração dos Nichos</label>
+                        <div class="profile-config">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Qtd</label>
+                                    <div class="stepper-control">
+                                        <button class="stepper-dec" data-target="inp-tv-niches">−</button>
+                                        <input type="number" id="inp-tv-niches" value="2" min="1" max="6">
+                                        <button class="stepper-inc" data-target="inp-tv-niches">+</button>
+                                    </div>
+                                </div>
+                                <div class="input-field">
+                                    <label>Altura</label>
+                                    <div class="stepper-control">
+                                        <button class="stepper-dec" data-target="inp-tv-niche-height">−</button>
+                                        <input type="number" id="inp-tv-niche-height" value="25" min="10" max="80">
+                                        <button class="stepper-inc" data-target="inp-tv-niche-height">+</button>
+                                    </div>
+                                </div>
+                                <div class="input-field">
+                                    <label>Largura</label>
+                                    <div class="stepper-control">
+                                        <button class="stepper-dec" data-target="inp-tv-niche-width">−</button>
+                                        <input type="number" id="inp-tv-niche-width" value="30" min="10" max="80">
+                                        <button class="stepper-inc" data-target="inp-tv-niche-width">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <label>TV (cm)</label>
+                        <div class="input-row">
+                            <div class="input-field">
+                                <label>Altura</label>
+                                <input type="number" id="inp-tv-height" value="60" min="30" max="120">
+                            </div>
+                            <div class="input-field">
+                                <label>Largura</label>
+                                <input type="number" id="inp-tv-width" value="100" min="50" max="200">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Base com gavetas</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-tv-drawers">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel Parede -->
+                <div class="config-group module-config" data-module="panelwall" style="display:none;">
+                    <label>Tipo de Painel</label>
+                    <div class="btn-toggle-group" id="panelwall-type-group">
+                        <button class="btn-toggle active" data-panelwall-type="liso">Liso</button>
+                        <button class="btn-toggle" data-panelwall-type="texturizado">Texturizado</button>
+                        <button class="btn-toggle" data-panelwall-type="ripado">Ripado</button>
+                    </div>
+                    <div class="sub-option">
+                        <label>Nichos</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-panelwall-niches">−</button>
+                            <input type="number" id="inp-panelwall-niches" value="3" min="0" max="8">
+                            <button class="stepper-inc" data-target="inp-panelwall-niches">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <label>Altura do Nicho (cm)</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-panelwall-niche-height">−</button>
+                            <input type="number" id="inp-panelwall-niche-height" value="30" min="10" max="80">
+                            <button class="stepper-inc" data-target="inp-panelwall-niche-height">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Prateleiras integradas</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-panelwall-shelves" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Iluminação LED</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-panelwall-lighting">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rack TV -->
+                <div class="config-group module-config" data-module="rack" style="display:none;">
+                    <label>Prateleiras</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-rack-shelves">−</button>
+                        <input type="number" id="inp-rack-shelves" value="3" min="1" max="6">
+                        <button class="stepper-inc" data-target="inp-rack-shelves">+</button>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Com portas</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-rack-doors">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Criado Mudo -->
+                <div class="config-group module-config" data-module="nightstand" style="display:none;">
+                    <label>Gavetas</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-nightstand-drawers">−</button>
+                        <input type="number" id="inp-nightstand-drawers" value="2" min="1" max="4">
+                        <button class="stepper-inc" data-target="inp-nightstand-drawers">+</button>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Com porta</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-nightstand-door">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gabinete Banheiro -->
+                <div class="config-group module-config" data-module="bathroom" style="display:none;">
+                    <label>Tipo</label>
+                    <div class="btn-toggle-group" id="bathroom-type-group">
+                        <button class="btn-toggle active" data-bathroom-type="door">Com Porta</button>
+                        <button class="btn-toggle" data-bathroom-type="drawer">Com Gavetas</button>
+                    </div>
+                    <div class="sub-option">
+                        <label>Unidades</label>
+                        <div class="stepper-control">
+                            <button class="stepper-dec" data-target="inp-bathroom-units">−</button>
+                            <input type="number" id="inp-bathroom-units" value="2" min="1" max="6">
+                            <button class="stepper-inc" data-target="inp-bathroom-units">+</button>
+                        </div>
+                    </div>
+                    <div class="sub-option">
+                        <div class="switch-container">
+                            <span style="font-size:0.8rem;">Espelheira</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-mirror" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Closet L -->
+                <div class="config-group module-config" data-module="closetL" style="display:none;">
+                    <label>Lado 1 (cm)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-l1" step="5">−</button>
+                        <input type="number" id="inp-closet-l1" value="150" min="80" max="300" step="5">
+                        <button class="stepper-inc" data-target="inp-closet-l1" step="5">+</button>
+                    </div>
+                    <label>Lado 2 (cm)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-l2" step="5">−</button>
+                        <input type="number" id="inp-closet-l2" value="120" min="80" max="300" step="5">
+                        <button class="stepper-inc" data-target="inp-closet-l2" step="5">+</button>
+                    </div>
+                    <label>Prateleiras</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-shelves">−</button>
+                        <input type="number" id="inp-closet-shelves" value="3" min="1" max="6">
+                        <button class="stepper-inc" data-target="inp-closet-shelves">+</button>
+                    </div>
+                </div>
+
+                <!-- Closet U -->
+                <div class="config-group module-config" data-module="closetU" style="display:none;">
+                    <label>Lado 1 (cm)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-u1" step="5">−</button>
+                        <input type="number" id="inp-closet-u1" value="150" min="80" max="300" step="5">
+                        <button class="stepper-inc" data-target="inp-closet-u1" step="5">+</button>
+                    </div>
+                    <label>Lado 2 (cm)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-u2" step="5">−</button>
+                        <input type="number" id="inp-closet-u2" value="150" min="80" max="300" step="5">
+                        <button class="stepper-inc" data-target="inp-closet-u2" step="5">+</button>
+                    </div>
+                    <label>Fundo (cm)</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-u3" step="5">−</button>
+                        <input type="number" id="inp-closet-u3" value="120" min="80" max="300" step="5">
+                        <button class="stepper-inc" data-target="inp-closet-u3" step="5">+</button>
+                    </div>
+                    <label>Prateleiras</label>
+                    <div class="stepper-control">
+                        <button class="stepper-dec" data-target="inp-closet-ushelves">−</button>
+                        <input type="number" id="inp-closet-ushelves" value="3" min="1" max="6">
+                        <button class="stepper-inc" data-target="inp-closet-ushelves">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="switch-container" id="door-toggle-container">
+                <span>Abrir Portas</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-doors">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="switch-container" id="drawer-toggle-container">
+                <span>Abrir Gavetas</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-drawers">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- TAB ORÇAMENTO -->
+        <div class="tab-content" id="tab-budget">
+            <div class="config-group">
+                <label>Preço dos Materiais por Marca</label>
+                <div class="input-row">
+                    <div class="input-field">
+                        <label>Floraplac (m²)</label>
+                        <input type="number" id="price-floraplac" value="52.00" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Duralex (m²)</label>
+                        <input type="number" id="price-duralex" value="48.00" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Guararapes (m²)</label>
+                        <input type="number" id="price-guararapes" value="55.00" step="0.01">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-field">
+                        <label>Placas Brasil (m²)</label>
+                        <input type="number" id="price-placasbrasil" value="50.00" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Duratex (m²)</label>
+                        <input type="number" id="price-duratex" value="58.00" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Eucatex (m²)</label>
+                        <input type="number" id="price-eucatex" value="53.00" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <label>Custo Operacional</label>
+                <div class="input-row">
+                    <div class="input-field">
+                        <label>Corte (R$/hora)</label>
+                        <input type="number" id="cost-cutting" value="50.00" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Montagem (R$/hora)</label>
+                        <input type="number" id="cost-assembly" value="40.00" step="0.01">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-field">
+                        <label>Filamento (R$/m)</label>
+                        <input type="number" id="cost-filament" value="2.50" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>Margem de Lucro (%)</label>
+                        <input type="number" id="profit-margin" value="30" step="1" min="0" max="100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <label>Resumo do Orçamento</label>
+                <div class="cutting-info" id="budget-info">
+                    <div class="row"><span>Marca MDF:</span><span id="budget-brand">Floraplac</span></div>
+                    <div class="row"><span>Área Total:</span><span id="budget-area">0 m²</span></div>
+                    <div class="row"><span>Custo MDF:</span><span id="budget-mdf">R$ 0,00</span></div>
+                    <div class="row"><span>Puxadores:</span><span id="budget-handles">R$ 0,00</span></div>
+                    <div class="row"><span>Corrediças:</span><span id="budget-slides">R$ 0,00</span></div>
+                    <div class="row"><span>Filamento:</span><span id="budget-filament">R$ 0,00</span></div>
+                    <div class="row"><span>Corte:</span><span id="budget-cutting">R$ 0,00</span></div>
+                    <div class="row"><span>Montagem:</span><span id="budget-assembly">R$ 0,00</span></div>
+                    <div class="row total"><span>Total Matéria-prima:</span><span id="budget-raw">R$ 0,00</span></div>
+                    <div class="row total" style="color:var(--success);"><span>💰 Lucro:</span><span id="budget-profit">R$ 0,00</span></div>
+                    <div class="row total" style="color:var(--accent-color);font-size:1rem;"><span>💎 Preço Final:</span><span id="budget-final">R$ 0,00</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CORTE -->
+        <div class="tab-content" id="tab-cutting">
+            <div class="config-group">
+                <label>Lista de Peças</label>
+                <div class="pieces-list" id="pieces-list">
+                    <div class="piece-item"><span class="name">Carregando...</span><span class="qty">-</span></div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <label>Plano de Corte (Chapas 2,20x2,80m)</label>
+                <div class="cutting-info" id="cutting-info">
+                    <div class="row"><span>Peças MDF:</span><span id="mdf-pieces">0</span></div>
+                    <div class="row"><span>Área Total:</span><span id="mdf-area">0 m²</span></div>
+                    <div class="row"><span>Chapas:</span><span id="mdf-sheets">0</span></div>
+                    <div class="row"><span>Aproveitamento:</span><span id="mdf-yield">0%</span></div>
+                    <div class="row total"><span>💰 Custo por Chapa:</span><span id="mdf-cost-sheet">R$ 0,00</span></div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <label>Visualização das Chapas</label>
+                <div class="sheet-visual" id="sheet-visual">
+                    <span style="font-size:0.7rem;color:#888;">Nenhuma peça renderizada</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-export" id="btn-export">📄 Exportar Relatório Completo</button>
+    </div>
+
+    <script>
+        // ============================================================
+        //  APP PRINCIPAL - MONTE CERTO PROFISSIONAL
+        // ============================================================
+
+        (function() {
+            'use strict';
+
+            // --- Referências DOM ---
+            const container = document.getElementById('canvas-container');
+            const inpAltura = document.getElementById('inp-altura');
+            const inpLargura = document.getElementById('inp-largura');
+            const inpProf = document.getElementById('inp-prof');
+            const inpSpans = document.getElementById('inp-spans');
+            const inpDoorsPerSpan = document.getElementById('inp-doors-per-span');
+            const inpShelvesPerSpan = document.getElementById('inp-shelves-per-span');
+            const inpDrawers = document.getElementById('inp-drawers');
+            const inpWardrobeDoors = document.getElementById('inp-wardrobe-doors');
+            const inpWardrobeShelves = document.getElementById('inp-wardrobe-shelves');
+            const inpWardrobeDrawers = document.getElementById('inp-wardrobe-drawers');
+            const inpTvHeight = document.getElementById('inp-tv-height');
+            const inpTvWidth = document.getElementById('inp-tv-width');
+            const inpTvNiches = document.getElementById('inp-tv-niches');
+            const inpTvNicheHeight = document.getElementById('inp-tv-niche-height');
+            const inpTvNicheWidth = document.getElementById('inp-tv-niche-width');
+            const inpRackShelves = document.getElementById('inp-rack-shelves');
+            const inpNightstandDrawers = document.getElementById('inp-nightstand-drawers');
+            const inpBathroomUnits = document.getElementById('inp-bathroom-units');
+            const inpClosetL1 = document.getElementById('inp-closet-l1');
+            const inpClosetL2 = document.getElementById('inp-closet-l2');
+            const inpClosetShelves = document.getElementById('inp-closet-shelves');
+            const inpClosetU1 = document.getElementById('inp-closet-u1');
+            const inpClosetU2 = document.getElementById('inp-closet-u2');
+            const inpClosetU3 = document.getElementById('inp-closet-u3');
+            const inpClosetUShelves = document.getElementById('inp-closet-ushelves');
+            const inpPanelwallNiches = document.getElementById('inp-panelwall-niches');
+            const inpPanelwallNicheHeight = document.getElementById('inp-panelwall-niche-height');
+
+            const toggleDoors = document.getElementById('toggle-doors');
+            const toggleDrawers = document.getElementById('toggle-drawers');
+            const toggleTvDrawers = document.getElementById('toggle-tv-drawers');
+            const toggleRackDoors = document.getElementById('toggle-rack-doors');
+            const toggleNightstandDoor = document.getElementById('toggle-nightstand-door');
+            const toggleMirror = document.getElementById('toggle-mirror');
+            const togglePanelwallShelves = document.getElementById('toggle-panelwall-shelves');
+            const togglePanelwallLighting = document.getElementById('toggle-panelwall-lighting');
+
+            const btnViewMode = document.getElementById('btn-view-mode');
+            const btnResetCamera = document.getElementById('btn-reset-camera');
+            const btnOpenDoors = document.getElementById('btn-open-doors');
+            const btnOpenDrawers = document.getElementById('btn-open-drawers');
+            const btnExport = document.getElementById('btn-export');
+            const btnSaveProject = document.getElementById('btn-save-project');
+            const btnLoadProject = document.getElementById('btn-load-project');
+            const btnDeleteProject = document.getElementById('btn-delete-project');
+            const currentModuleName = document.getElementById('current-module-name');
+
+            // Cores por parte
+            let colors = {
+                back: '#f5f5f5',
+                body: '#e8e8e8',
+                front: '#ffffff'
+            };
+
+            // --- Estado ---
+            let is3D = true;
+            let doorTargetAngle = 0;
+            let doorCurrentAngle = 0;
+            let drawerTargetOffset = 0;
+            let drawerCurrentOffset = 0;
+            let thickness = 18;
+            let handleType = 'alca';
+            let handlePosition = 'center';
+            let currentTexture = 'smooth';
+            let currentModule = 'upper';
+            let doorType = 'reta';
+            let doorMainType = 'giratoria';
+            let panelType = 'nichos';
+            let panelwallType = 'liso';
+            let bathroomType = 'door';
+            let feetType = 'none';
+            let tampingType = 'none';
+            let backType = 'mdf';
+            let slideType = 'simple';
+            let profileType = 'none';
+            let currentBrand = 'floraplac';
+            let doorsOpen = false;
+            let drawersOpen = false;
+
+            // --- Three.js ---
+            let scene, camera, renderer, controls;
+            let cabinetGroup = null;
+            let doorPivots = [];
+            let drawerMeshes = [];
+            let handleMeshes = [];
+            let feetMeshes = [];
+            let animationFrame = null;
+
+            const moduleNames = {
+                'upper': 'Armário Superior',
+                'lower': 'Armário Inferior',
+                'drawer': 'Gaveteiro',
+                'wardrobe': 'Guarda-Roupa',
+                'tvpanel': 'Painel TV',
+                'panelwall': 'Painel Parede',
+                'rack': 'Rack TV',
+                'shelf': 'Prateleira',
+                'nightstand': 'Criado Mudo',
+                'bathroom': 'Gabinete Banheiro',
+                'closetL': 'Closet em L',
+                'closetU': 'Closet em U'
+            };
+
+            const handleIcons = {
+                'gola': '🔘',
+                'alca': '🔗',
+                'barra': '━',
+                'embutido': '⬛',
+                'minimal': '▬',
+                'perfil': '═'
+            };
+
+            const brandPrices = {
+                'floraplac': 52.00,
+                'duralex': 48.00,
+                'guararapes': 55.00,
+                'placasbrasil': 50.00,
+                'duratex': 58.00,
+                'eucatex': 53.00
+            };
+
+            const brandColors = {
+                'floraplac': '#8B7355',
+                'duralex': '#A0522D',
+                'guararapes': '#8B7D6B',
+                'placasbrasil': '#A89070',
+                'duratex': '#C4A882',
+                'eucatex': '#B8956A'
+            };
+
+            // ============================================================
+            //  SALVAR / CARREGAR / DELETAR PROJETOS
+            // ============================================================
+            function saveProject() {
+                const projectData = {
+                    id: Date.now(),
+                    name: `${moduleNames[currentModule] || 'Projeto'} - ${new Date().toLocaleDateString()}`,
+                    date: new Date().toISOString(),
+                    module: currentModule,
+                    colors: colors,
+                    thickness: thickness,
+                    handleType: handleType,
+                    handlePosition: handlePosition,
+                    texture: currentTexture,
+                    brand: currentBrand,
+                    feetType: feetType,
+                    tampingType: tampingType,
+                    backType: backType,
+                    slideType: slideType,
+                    doorMainType: doorMainType,
+                    profileType: profileType,
+                    dimensions: {
+                        altura: parseFloat(inpAltura.value) || 75,
+                        largura: parseFloat(inpLargura.value) || 80,
+                        profundidade: parseFloat(inpProf.value) || 40
+                    },
+                    configs: {
+                        spans: parseInt(inpSpans.value) || 2,
+                        doorsPerSpan: parseInt(inpDoorsPerSpan.value) || 2,
+                        shelvesPerSpan: parseInt(inpShelvesPerSpan.value) || 1,
+                        drawers: parseInt(inpDrawers.value) || 3,
+                        wardrobeDoors: parseInt(inpWardrobeDoors.value) || 4,
+                        wardrobeShelves: parseInt(inpWardrobeShelves.value) || 2,
+                        wardrobeDrawers: parseInt(inpWardrobeDrawers.value) || 2,
+                        tvHeight: parseInt(inpTvHeight.value) || 60,
+                        tvWidth: parseInt(inpTvWidth.value) || 100,
+                        tvNiches: parseInt(inpTvNiches.value) || 2,
+                        tvNicheHeight: parseInt(inpTvNicheHeight.value) || 25,
+                        tvNicheWidth: parseInt(inpTvNicheWidth.value) || 30,
+                        rackShelves: parseInt(inpRackShelves.value) || 3,
+                        nightstandDrawers: parseInt(inpNightstandDrawers.value) || 2,
+                        bathroomUnits: parseInt(inpBathroomUnits.value) || 2,
+                        closetL1: parseFloat(inpClosetL1.value) || 150,
+                        closetL2: parseFloat(inpClosetL2.value) || 120,
+                        closetShelves: parseInt(inpClosetShelves.value) || 3,
+                        closetU1: parseFloat(inpClosetU1.value) || 150,
+                        closetU2: parseFloat(inpClosetU2.value) || 150,
+                        closetU3: parseFloat(inpClosetU3.value) || 120,
+                        closetUShelves: parseInt(inpClosetUShelves.value) || 3,
+                        panelwallNiches: parseInt(inpPanelwallNiches.value) || 3,
+                        panelwallNicheHeight: parseInt(inpPanelwallNicheHeight.value) || 30,
+                        hasTvDrawers: toggleTvDrawers.checked,
+                        hasRackDoors: toggleRackDoors.checked,
+                        hasNightstandDoor: toggleNightstandDoor.checked,
+                        hasMirror: toggleMirror.checked,
+                        hasPanelwallShelves: togglePanelwallShelves.checked,
+                        hasPanelwallLighting: togglePanelwallLighting.checked,
+                        doorType: doorType,
+                        panelType: panelType,
+                        panelwallType: panelwallType,
+                        bathroomType: bathroomType,
+                        doorMainType: doorMainType,
+                        profileType: profileType
+                    }
+                };
+
+                let projects = JSON.parse(localStorage.getItem('monteCertoProjects') || '[]');
+                projects.push(projectData);
+                localStorage.setItem('monteCertoProjects', JSON.stringify(projects));
+
+                updateSavedProjectsList();
+                alert('✅ Projeto salvo com sucesso!');
+            }
+
+            function loadProject() {
+                const projects = JSON.parse(localStorage.getItem('monteCertoProjects') || '[]');
+                if (projects.length === 0) {
+                    alert('⚠️ Nenhum projeto salvo encontrado.');
+                    return;
+                }
+
+                const projectList = projects.map((p, i) =>
+                    `${i+1}. ${p.name} - ${new Date(p.date).toLocaleString()}`
+                ).join('\n');
+
+                const choice = prompt(`📂 Selecione um projeto:\n\n${projectList}\n\nDigite o número:`);
+                if (!choice) return;
+
+                const idx = parseInt(choice) - 1;
+                if (idx < 0 || idx >= projects.length) {
+                    alert('❌ Número inválido.');
+                    return;
+                }
+
+                const project = projects[idx];
+                applyProject(project);
+            }
+
+            function applyProject(project) {
+                currentModule = project.module;
+                document.querySelectorAll('[data-module]').forEach(el => {
+                    el.classList.toggle('active', el.dataset.module === currentModule);
+                });
+                currentModuleName.textContent = moduleNames[currentModule] || 'Módulo';
+
+                colors = project.colors;
+                document.querySelectorAll('.color-swatch[data-part]').forEach(el => {
+                    const part = el.dataset.part;
+                    el.classList.toggle('active', colors[part] === el.dataset.color);
+                });
+
+                thickness = project.thickness;
+                document.querySelectorAll('#thickness-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', parseInt(el.dataset.thickness) === thickness);
+                });
+
+                handleType = project.handleType;
+                handlePosition = project.handlePosition || 'center';
+                document.querySelectorAll('#handle-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.handle === handleType);
+                });
+                document.querySelectorAll('#handle-position-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.handlePos === handlePosition);
+                });
+                document.getElementById('handle-preview').textContent = handleIcons[handleType] || '🔘';
+
+                currentTexture = project.texture;
+                document.querySelectorAll('#texture-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.texture === currentTexture);
+                });
+
+                currentBrand = project.brand || 'floraplac';
+                document.querySelectorAll('.mdf-brand').forEach(el => {
+                    el.classList.toggle('active', el.dataset.brand === currentBrand);
+                });
+
+                feetType = project.feetType || 'none';
+                document.querySelectorAll('#feet-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.feet === feetType);
+                });
+
+                tampingType = project.tampingType || 'none';
+                document.querySelectorAll('#tamping-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.tamping === tampingType);
+                });
+
+                backType = project.backType || 'mdf';
+                document.querySelectorAll('#back-type-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.backType === backType);
+                });
+
+                slideType = project.slideType || 'simple';
+                document.querySelectorAll('#slide-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.slide === slideType);
+                });
+
+                doorMainType = project.doorMainType || 'giratoria';
+                document.querySelectorAll('#door-type-main .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.doorMain === doorMainType);
+                });
+
+                profileType = project.profileType || 'none';
+                document.querySelectorAll('#profile-group .btn-toggle').forEach(el => {
+                    el.classList.toggle('active', el.dataset.profile === profileType);
+                });
+
+                if (project.dimensions) {
+                    inpAltura.value = project.dimensions.altura;
+                    inpLargura.value = project.dimensions.largura;
+                    inpProf.value = project.dimensions.profundidade;
+                }
+
+                const c = project.configs;
+                if (c) {
+                    inpSpans.value = c.spans || 2;
+                    inpDoorsPerSpan.value = c.doorsPerSpan || 2;
+                    inpShelvesPerSpan.value = c.shelvesPerSpan || 1;
+                    inpDrawers.value = c.drawers || 3;
+                    inpWardrobeDoors.value = c.wardrobeDoors || 4;
+                    inpWardrobeShelves.value = c.wardrobeShelves || 2;
+                    inpWardrobeDrawers.value = c.wardrobeDrawers || 2;
+                    inpTvHeight.value = c.tvHeight || 60;
+                    inpTvWidth.value = c.tvWidth || 100;
+                    inpTvNiches.value = c.tvNiches || 2;
+                    inpTvNicheHeight.value = c.tvNicheHeight || 25;
+                    inpTvNicheWidth.value = c.tvNicheWidth || 30;
+                    inpRackShelves.value = c.rackShelves || 3;
+                    inpNightstandDrawers.value = c.nightstandDrawers || 2;
+                    inpBathroomUnits.value = c.bathroomUnits || 2;
+                    inpClosetL1.value = c.closetL1 || 150;
+                    inpClosetL2.value = c.closetL2 || 120;
+                    inpClosetShelves.value = c.closetShelves || 3;
+                    inpClosetU1.value = c.closetU1 || 150;
+                    inpClosetU2.value = c.closetU2 || 150;
+                    inpClosetU3.value = c.closetU3 || 120;
+                    inpClosetUShelves.value = c.closetUShelves || 3;
+                    inpPanelwallNiches.value = c.panelwallNiches || 3;
+                    inpPanelwallNicheHeight.value = c.panelwallNicheHeight || 30;
+
+                    toggleTvDrawers.checked = c.hasTvDrawers || false;
+                    toggleRackDoors.checked = c.hasRackDoors || false;
+                    toggleNightstandDoor.checked = c.hasNightstandDoor || false;
+                    toggleMirror.checked = c.hasMirror || false;
+                    togglePanelwallShelves.checked = c.hasPanelwallShelves || false;
+                    togglePanelwallLighting.checked = c.hasPanelwallLighting || false;
+
+                    doorType = c.doorType || 'reta';
+                    panelType = c.panelType || 'nichos';
+                    panelwallType = c.panelwallType || 'liso';
+                    bathroomType = c.bathroomType || 'door';
+                    doorMainType = c.doorMainType || 'giratoria';
+                    profileType = c.profileType || 'none';
+
+                    document.querySelectorAll('#door-type-group .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.doorType === doorType);
+                    });
+                    document.querySelectorAll('#panel-type-group .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.panelType === panelType);
+                    });
+                    document.querySelectorAll('#panelwall-type-group .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.panelwallType === panelwallType);
+                    });
+                    document.querySelectorAll('#bathroom-type-group .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.bathroomType === bathroomType);
+                    });
+                    document.querySelectorAll('#door-type-main .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.doorMain === doorMainType);
+                    });
+                    document.querySelectorAll('#profile-group .btn-toggle').forEach(el => {
+                        el.classList.toggle('active', el.dataset.profile === profileType);
+                    });
+                }
+
+                document.querySelectorAll('.module-config').forEach(el => el.style.display = 'none');
+                document.querySelectorAll(`.module-config[data-module="${currentModule}"]`).forEach(el => el.style.display =
+                    'flex');
+                if (currentModule === 'upper' || currentModule === 'lower') {
+                    document.querySelectorAll('.module-config[data-module="upper"], .module-config[data-module="lower"]')
+                        .forEach(el => el.style.display = 'flex');
+                }
+
+                buildCabinet();
+                updateAllCalculations();
+                alert('✅ Projeto carregado com sucesso!');
+            }
+
+            function deleteProject() {
+                const projects = JSON.parse(localStorage.getItem('monteCertoProjects') || '[]');
+                if (projects.length === 0) {
+                    alert('⚠️ Nenhum projeto salvo para apagar.');
+                    return;
+                }
+
+                const projectList = projects.map((p, i) =>
+                    `${i+1}. ${p.name} - ${new Date(p.date).toLocaleString()}`
+                ).join('\n');
+
+                const choice = prompt(`🗑️ Selecione o projeto para apagar:\n\n${projectList}\n\nDigite o número (ou 0 para cancelar):`);
+                if (!choice || choice === '0') return;
+
+                const idx = parseInt(choice) - 1;
+                if (idx < 0 || idx >= projects.length) {
+                    alert('❌ Número inválido.');
+                    return;
+                }
+
+                if (confirm(`Tem certeza que deseja apagar "${projects[idx].name}"?`)) {
+                    projects.splice(idx, 1);
+                    localStorage.setItem('monteCertoProjects', JSON.stringify(projects));
+                    updateSavedProjectsList();
+                    alert('✅ Projeto apagado com sucesso!');
+                }
+            }
+
+            function updateSavedProjectsList() {
+                const container = document.getElementById('saved-projects');
+                const projects = JSON.parse(localStorage.getItem('monteCertoProjects') || '[]');
+
+                if (projects.length === 0) {
+                    container.innerHTML = '<span style="font-size:0.7rem;color:#888;">Nenhum projeto salvo</span>';
+                    return;
+                }
+
+                container.innerHTML = projects.slice(-5).reverse().map(p =>
+                    `<div class="saved-project-item" onclick="window.loadProjectById('${p.id}')">
+                        <span class="name">${p.name}</span>
+                        <span class="date">${new Date(p.date).toLocaleDateString()}</span>
+                    </div>`
+                ).join('');
+            }
+
+            window.loadProjectById = function(id) {
+                const projects = JSON.parse(localStorage.getItem('monteCertoProjects') || '[]');
+                const project = projects.find(p => p.id === id);
+                if (project) {
+                    applyProject(project);
+                }
+            };
+
+            // ============================================================
+            //  STEPPER CONTROLS
+            // ============================================================
+            function setupSteppers() {
+                document.querySelectorAll('.stepper-control').forEach(control => {
+                    const input = control.querySelector('input');
+                    const decBtn = control.querySelector('.stepper-dec');
+                    const incBtn = control.querySelector('.stepper-inc');
+
+                    if (decBtn) {
+                        decBtn.addEventListener('click', function() {
+                            const step = parseFloat(this.dataset.step) || 1;
+                            const min = parseFloat(input.min) || 0;
+                            let val = parseFloat(input.value) || 0;
+                            val = Math.max(min, val - step);
+                            input.value = val;
+                            input.dispatchEvent(new Event('change'));
+                        });
+                    }
+
+                    if (incBtn) {
+                        incBtn.addEventListener('click', function() {
+                            const step = parseFloat(this.dataset.step) || 1;
+                            const max = parseFloat(input.max) || 999;
+                            let val = parseFloat(input.value) || 0;
+                            val = Math.min(max, val + step);
+                            input.value = val;
+                            input.dispatchEvent(new Event('change'));
+                        });
+                    }
+
+                    input.addEventListener('change', function() {
+                        const min = parseFloat(this.min) || 0;
+                        const max = parseFloat(this.max) || 999;
+                        let val = parseFloat(this.value) || 0;
+                        val = Math.max(min, Math.min(max, val));
+                        this.value = val;
+                        buildCabinet();
+                    });
+                });
+            }
+
+            // ============================================================
+            //  INICIALIZAÇÃO
+            // ============================================================
+            function init() {
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0d0d14);
+
+                const aspect = container.clientWidth / container.clientHeight || 1.6;
+                camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 1000);
+                camera.position.set(130, 100, 180);
+
+                renderer = new THREE.WebGLRenderer({
+                    antialias: true,
+                    alpha: false
+                });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.2;
+                container.appendChild(renderer.domElement);
+
+                controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.08;
+                controls.minDistance = 30;
+                controls.maxDistance = 500;
+                controls.target.set(0, 0, 0);
+                controls.update();
+
+                setupLights();
+                setupSteppers();
+                setupEventListeners();
+                buildCabinet();
+                animate();
+                updateAllCalculations();
+                updateSavedProjectsList();
+
+                window.addEventListener('resize', onResize);
+
+                btnOpenDoors.addEventListener('click', function() {
+                    toggleDoors.checked = !toggleDoors.checked;
+                    toggleDoors.dispatchEvent(new Event('change'));
+                });
+
+                btnOpenDrawers.addEventListener('click', function() {
+                    toggleDrawers.checked = !toggleDrawers.checked;
+                    toggleDrawers.dispatchEvent(new Event('change'));
+                });
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                        document.getElementById(this.dataset.tab).classList.add('active');
+                    });
+                });
+
+                btnSaveProject.addEventListener('click', saveProject);
+                btnLoadProject.addEventListener('click', loadProject);
+                btnDeleteProject.addEventListener('click', deleteProject);
+            }
+
+            // ============================================================
+            //  LUZES
+            // ============================================================
+            function setupLights() {
+                const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+                scene.add(ambient);
+
+                const hemi = new THREE.HemisphereLight(0xffffff, 0x444466, 0.6);
+                scene.add(hemi);
+
+                const mainLight = new THREE.DirectionalLight(0xffffff, 0.9);
+                mainLight.position.set(80, 150, 100);
+                mainLight.castShadow = true;
+                mainLight.shadow.mapSize.width = 1024;
+                mainLight.shadow.mapSize.height = 1024;
+                mainLight.shadow.bias = -0.001;
+                const d = 150;
+                mainLight.shadow.camera.left = -d;
+                mainLight.shadow.camera.right = d;
+                mainLight.shadow.camera.top = d;
+                mainLight.shadow.camera.bottom = -d;
+                mainLight.shadow.camera.near = 1;
+                mainLight.shadow.camera.far = 300;
+                scene.add(mainLight);
+
+                const fillLight = new THREE.DirectionalLight(0x88aaff, 0.3);
+                fillLight.position.set(-60, 40, -80);
+                scene.add(fillLight);
+
+                const backLight = new THREE.DirectionalLight(0xffffff, 0.2);
+                backLight.position.set(0, 30, -100);
+                scene.add(backLight);
+            }
+
+            // ============================================================
+            //  CONSTRUÇÃO DO MÓDULO
+            // ============================================================
+            function buildCabinet() {
+                if (cabinetGroup) {
+                    scene.remove(cabinetGroup);
+                    cabinetGroup = null;
+                    doorPivots = [];
+                    drawerMeshes = [];
+                    handleMeshes = [];
+                    feetMeshes = [];
+                }
+
+                const h = parseFloat(inpAltura.value) || 75;
+                const w = parseFloat(inpLargura.value) || 80;
+                const d = parseFloat(inpProf.value) || 40;
+
+                const thick = thickness / 10;
+
+                const colorBack = new THREE.Color(colors.back);
+                const colorBody = new THREE.Color(colors.body);
+                const colorFront = new THREE.Color(colors.front);
+
+                let roughness = 0.4;
+                let metalness = 0.02;
+                if (currentTexture === 'rough') { roughness = 0.8;
+                    metalness = 0.01; }
+                if (currentTexture === 'gloss') { roughness = 0.1;
+                    metalness = 0.15; }
+                if (currentTexture === 'wood') { roughness = 0.6;
+                    metalness = 0.01; }
+                if (currentTexture === 'matte') { roughness = 0.7;
+                    metalness = 0.01; }
+
+                const matBack = new THREE.MeshStandardMaterial({
+                    color: colorBack,
+                    roughness: roughness,
+                    metalness: metalness,
+                });
+
+                const matBody = new THREE.MeshStandardMaterial({
+                    color: colorBody,
+                    roughness: roughness,
+                    metalness: metalness,
+                });
+
+                const matFront = new THREE.MeshStandardMaterial({
+                    color: colorFront,
+                    roughness: roughness * 0.8,
+                    metalness: metalness * 1.2,
+                });
+
+                const matShelf = new THREE.MeshStandardMaterial({
+                    color: colorBody.clone().multiplyScalar(0.9),
+                    roughness: 0.45,
+                    metalness: 0.02
+                });
+
+                const matDrawer = new THREE.MeshStandardMaterial({
+                    color: colorFront.clone().multiplyScalar(0.95),
+                    roughness: roughness * 0.9,
+                    metalness: metalness * 0.8,
+                });
+
+                const matHandle = new THREE.MeshStandardMaterial({
+                    color: 0x888888,
+                    metalness: 0.8,
+                    roughness: 0.2,
+                });
+
+                const matFeet = new THREE.MeshStandardMaterial({
+                    color: 0x666666,
+                    metalness: 0.6,
+                    roughness: 0.3,
+                });
+
+                const matProfile = new THREE.MeshStandardMaterial({
+                    color: 0x999999,
+                    metalness: 0.5,
+                    roughness: 0.3,
+                });
+
+                cabinetGroup = new THREE.Group();
+
+                const halfW = w / 2;
+                const halfH = h / 2;
+                const halfD = d / 2;
+
+                // Pés
+                if (feetType !== 'none') {
+                    const footHeight = feetType === 'short' ? 3 : feetType === 'tall' ? 8 : 5;
+                    const footPositions = [
+                        [-halfW + 3, -halfH, -halfD + 3],
+                        [-halfW + 3, -halfH, halfD - 3],
+                        [halfW - 3, -halfH, -halfD + 3],
+                        [halfW - 3, -halfH, halfD - 3]
+                    ];
+
+                    footPositions.forEach(pos => {
+                        const foot = new THREE.Mesh(
+                            new THREE.CylinderGeometry(2, 2.5, footHeight, 8),
+                            matFeet
+                        );
+                        foot.position.set(pos[0], -halfH - footHeight / 2, pos[2]);
+                        foot.castShadow = true;
+                        cabinetGroup.add(foot);
+                        feetMeshes.push(foot);
+                    });
+                }
+
+                // Estrutura base
+                const top = new THREE.Mesh(new THREE.BoxGeometry(w, thick, d), matBody);
+                top.position.set(0, halfH - thick / 2, 0);
+                top.castShadow = true;
+                top.receiveShadow = true;
+                cabinetGroup.add(top);
+
+                const bottom = new THREE.Mesh(new THREE.BoxGeometry(w, thick, d), matBody);
+                bottom.position.set(0, -halfH + thick / 2, 0);
+                bottom.castShadow = true;
+                bottom.receiveShadow = true;
+                cabinetGroup.add(bottom);
+
+                const sideH = h - thick * 2;
+                const leftSide = new THREE.Mesh(new THREE.BoxGeometry(thick, sideH, d), matBody);
+                leftSide.position.set(-halfW + thick / 2, 0, 0);
+                leftSide.castShadow = true;
+                leftSide.receiveShadow = true;
+                cabinetGroup.add(leftSide);
+
+                const rightSide = new THREE.Mesh(new THREE.BoxGeometry(thick, sideH, d), matBody);
+                rightSide.position.set(halfW - thick / 2, 0, 0);
+                rightSide.castShadow = true;
+                rightSide.receiveShadow = true;
+                cabinetGroup.add(rightSide);
+
+                // Fundo
+                let backMat = matBack;
+                if (backType === 'glass') {
+                    backMat = new THREE.MeshStandardMaterial({
+                        color: 0x88ccff,
+                        transparent: true,
+                        opacity: 0.4,
+                        roughness: 0.1,
+                        metalness: 0.3,
+                    });
+                } else if (backType === 'hdf') {
+                    backMat = new THREE.MeshStandardMaterial({
+                        color: 0xcccccc,
+                        roughness: 0.5,
+                        metalness: 0.01,
+                    });
+                } else if (backType === 'mdf3') {
+                    backMat = new THREE.MeshStandardMaterial({
+                        color: colorBack,
+                        roughness: 0.6,
+                        metalness: 0.01,
+                    });
+                }
+
+                const back = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, sideH, (backType === 'glass' ? 0.3 :
+                    thick / 2)), backMat);
+                back.position.set(0, 0, -halfD + (backType === 'glass' ? 0.15 : thick / 4));
+                back.castShadow = true;
+                back.receiveShadow = true;
+                cabinetGroup.add(back);
+
+                // Tamponamento
+                if (tampingType !== 'none') {
+                    const tampMat = new THREE.MeshStandardMaterial({
+                        color: colorBody.clone().multiplyScalar(0.85),
+                        roughness: 0.3,
+                        metalness: 0.02,
+                    });
+                    const tampHeight = tampingType === 'full' ? 0.5 : 1.5;
+                    const tampTop = new THREE.Mesh(new THREE.BoxGeometry(w, tampHeight, d), tampMat);
+                    tampTop.position.set(0, halfH, 0);
+                    cabinetGroup.add(tampTop);
+                    const tampBot = new THREE.Mesh(new THREE.BoxGeometry(w, tampHeight, d), tampMat);
+                    tampBot.position.set(0, -halfH, 0);
+                    cabinetGroup.add(tampBot);
+                    if (tampingType === 'full') {
+                        const tampLeft = new THREE.Mesh(new THREE.BoxGeometry(tampHeight, sideH, d), tampMat);
+                        tampLeft.position.set(-halfW, 0, 0);
+                        cabinetGroup.add(tampLeft);
+                        const tampRight = new THREE.Mesh(new THREE.BoxGeometry(tampHeight, sideH, d), tampMat);
+                        tampRight.position.set(halfW, 0, 0);
+                        cabinetGroup.add(tampRight);
+                    }
+                }
+
+                // Perfil Cava / Fechamento
+                if (profileType !== 'none') {
+                    const profileMat = new THREE.MeshStandardMaterial({
+                        color: 0x999999,
+                        metalness: 0.5,
+                        roughness: 0.3,
+                    });
+                    const hasCava = (profileType === 'cava' || profileType === 'ambos');
+                    const hasFechamento = (profileType === 'fechamento' || profileType === 'ambos');
+
+                    if (hasCava) {
+                        const cava = new THREE.Mesh(new THREE.BoxGeometry(w - 2, 0.5, 0.5), profileMat);
+                        cava.position.set(0, halfH - 1, -halfD + thick + 0.5);
+                        cabinetGroup.add(cava);
+                        const cava2 = new THREE.Mesh(new THREE.BoxGeometry(w - 2, 0.5, 0.5), profileMat);
+                        cava2.position.set(0, -halfH + 1, -halfD + thick + 0.5);
+                        cabinetGroup.add(cava2);
+                    }
+
+                    if (hasFechamento) {
+                        const fech = new THREE.Mesh(new THREE.BoxGeometry(0.5, sideH - 2, 0.5), profileMat);
+                        fech.position.set(-halfW + 1, 0, -halfD + thick + 0.5);
+                        cabinetGroup.add(fech);
+                        const fech2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, sideH - 2, 0.5), profileMat);
+                        fech2.position.set(halfW - 1, 0, -halfD + thick + 0.5);
+                        cabinetGroup.add(fech2);
+                    }
+                }
+
+                // Construção específica por módulo
+                switch (currentModule) {
+                    case 'upper':
+                    case 'lower':
+                        buildUpperLower(h, w, d, thick, sideH, matShelf, matFront, matHandle);
+                        break;
+                    case 'drawer':
+                        buildDrawer(h, w, d, thick, sideH, matDrawer, matHandle);
+                        break;
+                    case 'wardrobe':
+                        buildWardrobe(h, w, d, thick, sideH, matShelf, matDrawer, matFront, matHandle);
+                        break;
+                    case 'tvpanel':
+                        buildTVPanel(h, w, d, thick, sideH, matDrawer, matShelf);
+                        break;
+                    case 'panelwall':
+                        buildPanelWall(h, w, d, thick, sideH, matShelf);
+                        break;
+                    case 'rack':
+                        buildRack(h, w, d, thick, sideH, matShelf, matFront, matHandle);
+                        break;
+                    case 'shelf':
+                        buildShelf(h, w, d, thick, sideH, matShelf);
+                        break;
+                    case 'nightstand':
+                        buildNightstand(h, w, d, thick, sideH, matDrawer, matFront, matHandle);
+                        break;
+                    case 'bathroom':
+                        buildBathroom(h, w, d, thick, sideH, matDrawer, matFront, matHandle);
+                        break;
+                    case 'closetL':
+                        buildClosetL(h, w, d, thick, sideH, matShelf);
+                        break;
+                    case 'closetU':
+                        buildClosetU(h, w, d, thick, sideH, matShelf);
+                        break;
+                }
+
+                scene.add(cabinetGroup);
+
+                document.getElementById('door-toggle-container').style.display =
+                    ['upper', 'lower', 'wardrobe', 'rack', 'nightstand', 'bathroom'].includes(currentModule) ? 'flex' :
+                    'none';
+
+                document.getElementById('drawer-toggle-container').style.display =
+                    ['drawer', 'wardrobe', 'tvpanel', 'nightstand', 'bathroom'].includes(currentModule) ? 'flex' : 'none';
+
+                updateAllCalculations();
+            }
+
+            // ============================================================
+            //  FUNÇÕES DE CONSTRUÇÃO DOS MÓDULOS
+            // ============================================================
+            function buildUpperLower(h, w, d, thick, sideH, matShelf, matDoor, matHandle) {
+                const spans = parseInt(inpSpans.value) || 2;
+                const doorsPerSpan = parseInt(inpDoorsPerSpan.value) || 2;
+                const shelvesPerSpan = parseInt(inpShelvesPerSpan.value) || 1;
+
+                const spanWidth = (w - thick * 2) / spans;
+                const innerH = sideH;
+
+                for (let i = 1; i < spans; i++) {
+                    const divider = new THREE.Mesh(new THREE.BoxGeometry(thick, innerH, d - thick), matShelf);
+                    divider.position.set(-(w / 2) + thick + (spanWidth * i), 0, 0);
+                    divider.castShadow = true;
+                    divider.receiveShadow = true;
+                    cabinetGroup.add(divider);
+                }
+
+                const shelfSpacing = innerH / (shelvesPerSpan + 1);
+                for (let s = 0; s < spans; s++) {
+                    for (let p = 1; p <= shelvesPerSpan; p++) {
+                        const shelf = new THREE.Mesh(new THREE.BoxGeometry(spanWidth - thick, thick, d - thick), matShelf);
+                        const posX = -(w / 2) + thick + (spanWidth * s) + (spanWidth / 2);
+                        const posY = -innerH / 2 + (shelfSpacing * p);
+                        shelf.position.set(posX, posY, 0);
+                        shelf.castShadow = true;
+                        shelf.receiveShadow = true;
+                        cabinetGroup.add(shelf);
+                    }
+                }
+
+                const totalDoors = spans * doorsPerSpan;
+                const doorWidth = (w - thick * 2) / totalDoors;
+                const doorH = h - 0.6;
+                const doorThick = thick;
+                const isOpen = toggleDoors.checked;
+                const isBasculante = (doorMainType === 'basculante');
+
+                for (let i = 0; i < totalDoors; i++) {
+                    const doorPivot = new THREE.Group();
+                    const isLeft = (i % 2 === 0);
+                    const doorPosX = -(w / 2) + thick + (doorWidth * i) + (isLeft ? 0 : doorWidth);
+
+                    if (isBasculante) {
+                        doorPivot.position.set(doorPosX + doorWidth / 2, halfH - 0.3, d / 2);
+                    } else {
+                        doorPivot.position.set(doorPosX, 0, d / 2);
+                    }
+
+                    const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.2, doorH, doorThick), matDoor);
+                    if (isBasculante) {
+                        door.position.set(0, -doorH / 2 + 0.3, doorThick / 2);
+                    } else {
+                        door.position.set((isLeft ? doorWidth / 2 : -doorWidth / 2), 0, doorThick / 2);
+                    }
+                    door.castShadow = true;
+                    door.receiveShadow = true;
+                    doorPivot.add(door);
+
+                    const handle = createHandle(matHandle);
+                    const handlePos = getHandlePosition(doorWidth, doorH, isLeft);
+                    if (isBasculante) {
+                        handle.position.set(handlePos.x, handlePos.y - doorH / 2 + 0.3, doorThick / 2 + 0.5);
+                    } else {
+                        handle.position.set(handlePos.x, handlePos.y, doorThick / 2 + 0.5);
+                    }
+                    doorPivot.add(handle);
+                    handleMeshes.push(handle);
+
+                    cabinetGroup.add(doorPivot);
+
+                    let angle = 0;
+                    if (isOpen) {
+                        if (isBasculante) {
+                            angle = 0.4;
+                        } else {
+                            angle = (isLeft ? -0.65 : 0.65) * Math.PI;
+                        }
+                    }
+                    if (isBasculante) {
+                        doorPivot.rotation.x = angle;
+                    } else {
+                        doorPivot.rotation.y = angle;
+                    }
+                    doorPivots.push(doorPivot);
+                }
+
+                doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+                doorCurrentAngle = doorTargetAngle;
+            }
+
+            function buildDrawer(h, w, d, thick, sideH, matDrawer, matHandle) {
+                const drawersCount = parseInt(inpDrawers.value) || 3;
+                const drawerHeight = (sideH) / drawersCount;
+                const isOpen = toggleDrawers.checked;
+
+                for (let i = 0; i < drawersCount; i++) {
+                    const drawerGroup = new THREE.Group();
+                    const posY = -sideH / 2 + (drawerHeight * i) + drawerHeight / 2;
+                    const drawerMesh = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 1, drawerHeight - 0.5, d -
+                        thick - 0.5), matDrawer);
+                    drawerMesh.position.set(0, posY, 0);
+                    drawerMesh.castShadow = true;
+                    drawerMesh.receiveShadow = true;
+                    drawerGroup.add(drawerMesh);
+                    const front = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, drawerHeight - 0.3, 0.5), matDrawer);
+                    front.position.set(0, posY, d / 2 - 0.25);
+                    front.castShadow = true;
+                    front.receiveShadow = true;
+                    drawerGroup.add(front);
+
+                    const handle = createHandle(matHandle);
+                    const handlePos = getHandlePosition(w, drawerHeight, true);
+                    handle.position.set(handlePos.x, posY + handlePos.y, d / 2 + 0.5);
+                    drawerGroup.add(handle);
+                    handleMeshes.push(handle);
+
+                    drawerGroup.position.set(0, 0, isOpen ? (i + 1) * 5 : 0);
+                    cabinetGroup.add(drawerGroup);
+                    drawerMeshes.push(drawerGroup);
+                }
+                drawerTargetOffset = isOpen ? 15 : 0;
+                drawerCurrentOffset = drawerTargetOffset;
+            }
+
+            function buildWardrobe(h, w, d, thick, sideH, matShelf, matDrawer, matDoor, matHandle) {
+                const doorCount = parseInt(inpWardrobeDoors.value) || 4;
+                const shelves = parseInt(inpWardrobeShelves.value) || 2;
+                const drawers = parseInt(inpWardrobeDrawers.value) || 2;
+                const doorType = document.querySelector('#door-type-group .btn-toggle.active')?.dataset.doorType || 'reta';
+                const isOpen = toggleDoors.checked;
+                const isBasculante = (doorMainType === 'basculante');
+
+                if (doorType === 'reta') {
+                    const doorWidth = (w - thick * 2) / doorCount;
+                    const doorH = h - 0.6;
+                    const doorThick = thick;
+                    for (let i = 0; i < doorCount; i++) {
+                        const doorPivot = new THREE.Group();
+                        const isLeft = (i % 2 === 0);
+                        const doorPosX = -(w / 2) + thick + (doorWidth * i) + (isLeft ? 0 : doorWidth);
+
+                        if (isBasculante) {
+                            doorPivot.position.set(doorPosX + doorWidth / 2, halfH - 0.3, d / 2);
+                        } else {
+                            doorPivot.position.set(doorPosX, 0, d / 2);
+                        }
+
+                        const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.2, doorH, doorThick), matDoor);
+                        if (isBasculante) {
+                            door.position.set(0, -doorH / 2 + 0.3, doorThick / 2);
+                        } else {
+                            door.position.set((isLeft ? doorWidth / 2 : -doorWidth / 2), 0, doorThick / 2);
+                        }
+                        door.castShadow = true;
+                        door.receiveShadow = true;
+                        doorPivot.add(door);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(doorWidth, doorH, isLeft);
+                        if (isBasculante) {
+                            handle.position.set(handlePos.x, handlePos.y - doorH / 2 + 0.3, doorThick / 2 + 0.5);
+                        } else {
+                            handle.position.set(handlePos.x, handlePos.y, doorThick / 2 + 0.5);
+                        }
+                        doorPivot.add(handle);
+                        handleMeshes.push(handle);
+
+                        cabinetGroup.add(doorPivot);
+
+                        let angle = 0;
+                        if (isOpen) {
+                            if (isBasculante) {
+                                angle = 0.4;
+                            } else {
+                                angle = (isLeft ? -0.65 : 0.65) * Math.PI;
+                            }
+                        }
+                        if (isBasculante) {
+                            doorPivot.rotation.x = angle;
+                        } else {
+                            doorPivot.rotation.y = angle;
+                        }
+                        doorPivots.push(doorPivot);
+                    }
+                } else {
+                    const doorWidth = (w - thick * 2) / doorCount;
+                    const doorH = h - 0.6;
+                    const doorThick = thick / 2;
+                    for (let i = 0; i < doorCount; i++) {
+                        const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.2, doorH, doorThick), matDoor);
+                        const posX = -(w / 2) + thick + (doorWidth * i) + doorWidth / 2;
+                        const offsetX = isOpen ? (i % 2 === 0 ? -doorWidth * 0.3 : doorWidth * 0.3) : 0;
+                        door.position.set(posX + offsetX, 0, d / 2 - doorThick / 2);
+                        door.castShadow = true;
+                        door.receiveShadow = true;
+                        cabinetGroup.add(door);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(doorWidth, doorH, true);
+                        handle.position.set(handlePos.x, handlePos.y, d / 2 + 0.5);
+                        door.add(handle);
+                        handleMeshes.push(handle);
+                    }
+                }
+
+                const innerH = sideH;
+                const shelfArea = (drawers > 0) ? innerH * 0.6 : innerH;
+                const shelfCount = shelves;
+                const shelfSpacing = shelfArea / (shelfCount + 1);
+                for (let i = 1; i <= shelfCount; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 0.5, thick, d - thick - 1),
+                    matShelf);
+                    const posY = -shelfArea / 2 + (shelfSpacing * i);
+                    shelf.position.set(0, posY, 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    cabinetGroup.add(shelf);
+                }
+
+                if (drawers > 0) {
+                    const drawerArea = innerH * 0.4;
+                    const drawerHeight = drawerArea / drawers;
+                    for (let i = 0; i < drawers; i++) {
+                        const drawerMesh = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 1, drawerHeight - 0.5, d -
+                            thick - 1), matDrawer);
+                        const posY = -innerH / 2 + drawerArea + (drawerHeight * i) + drawerHeight / 2;
+                        drawerMesh.position.set(0, posY, 0);
+                        drawerMesh.castShadow = true;
+                        drawerMesh.receiveShadow = true;
+                        cabinetGroup.add(drawerMesh);
+                        const front = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, drawerHeight - 0.3, 0.5),
+                            matDrawer);
+                        front.position.set(0, posY, d / 2 - 0.25);
+                        front.castShadow = true;
+                        front.receiveShadow = true;
+                        cabinetGroup.add(front);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(w, drawerHeight, true);
+                        handle.position.set(handlePos.x, posY + handlePos.y, d / 2 + 0.5);
+                        cabinetGroup.add(handle);
+                        handleMeshes.push(handle);
+                    }
+                }
+
+                doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+                doorCurrentAngle = doorTargetAngle;
+            }
+
+            function buildTVPanel(h, w, d, thick, sideH, matDrawer, matShelf) {
+                const tvH = parseInt(inpTvHeight.value) || 60;
+                const tvW = parseInt(inpTvWidth.value) || 100;
+                const hasDrawers = toggleTvDrawers.checked;
+                const panelType = document.querySelector('#panel-type-group .btn-toggle.active')?.dataset.panelType ||
+                    'nichos';
+                const nicheCount = parseInt(inpTvNiches.value) || 2;
+                const nicheH = parseInt(inpTvNicheHeight.value) || 25;
+                const nicheW = parseInt(inpTvNicheWidth.value) || 30;
+
+                const panelMat = new THREE.MeshStandardMaterial({
+                    color: new THREE.Color(colors.body),
+                    roughness: 0.3,
+                    metalness: 0.05,
+                });
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), panelMat);
+                panel.position.set(0, 0, -d / 2 + thick / 2);
+                panel.castShadow = true;
+                panel.receiveShadow = true;
+                cabinetGroup.add(panel);
+
+                if (panelType !== 'sem-nichos') {
+                    const nicheMat = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color(0x222233),
+                        roughness: 0.5,
+                        metalness: 0.1,
+                    });
+
+                    const totalNicheWidth = panelType === 'central' ? (w - 20) : (w - 20);
+                    const nicheWidth = panelType === 'central' ?
+                        Math.min(nicheW, (w - 30) / 2) :
+                        Math.min(nicheW, (w - 20) / nicheCount);
+
+                    const startX = panelType === 'central' ? -(totalNicheWidth / 2) : -(w / 2) + 10;
+
+                    for (let i = 0; i < nicheCount; i++) {
+                        const posX = startX + (nicheWidth + 2) * i + nicheWidth / 2;
+                        const niche = new THREE.Mesh(
+                            new THREE.BoxGeometry(nicheWidth - 2, nicheH, 8),
+                            nicheMat
+                        );
+                        niche.position.set(posX, 0, thick + 4);
+                        cabinetGroup.add(niche);
+                    }
+                }
+
+                const frameMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222), roughness: 0.5,
+                    metalness: 0.3 });
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(tvW + 4, tvH + 4, 1), frameMat);
+                frame.position.set(0, 5, thick + 0.5);
+                cabinetGroup.add(frame);
+
+                const screenMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x111122), roughness: 0.1,
+                    metalness: 0.8, emissive: new THREE.Color(0x111133), emissiveIntensity: 0.3 });
+                const screen = new THREE.Mesh(new THREE.BoxGeometry(tvW, tvH, 0.5), screenMat);
+                screen.position.set(0, 5, thick + 1.5);
+                cabinetGroup.add(screen);
+
+                if (hasDrawers) {
+                    const baseH = 20;
+                    const baseMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.body), roughness: 0.4,
+                        metalness: 0.02 });
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(w, baseH, d), baseMat);
+                    base.position.set(0, -h / 2 - baseH / 2, 0);
+                    base.castShadow = true;
+                    base.receiveShadow = true;
+                    cabinetGroup.add(base);
+                    for (let i = 0; i < 2; i++) {
+                        const drawer = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 2, 6, d - 2), matDrawer);
+                        drawer.position.set(i === 0 ? -w / 4 : w / 4, -h / 2 - baseH / 2, 0);
+                        drawer.castShadow = true;
+                        drawer.receiveShadow = true;
+                        cabinetGroup.add(drawer);
+                        const front = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 1, 5, 0.5), matDrawer);
+                        front.position.set(i === 0 ? -w / 4 : w / 4, -h / 2 - baseH / 2, d / 2 - 0.25);
+                        front.castShadow = true;
+                        front.receiveShadow = true;
+                        cabinetGroup.add(front);
+                    }
+                }
+            }
+
+            function buildPanelWall(h, w, d, thick, sideH, matShelf) {
+                const niches = parseInt(inpPanelwallNiches.value) || 3;
+                const nicheH = parseInt(inpPanelwallNicheHeight.value) || 30;
+                const hasShelves = togglePanelwallShelves.checked;
+                const hasLighting = togglePanelwallLighting.checked;
+
+                const panelMat = new THREE.MeshStandardMaterial({
+                    color: new THREE.Color(colors.body),
+                    roughness: currentTexture === 'rough' ? 0.8 : 0.3,
+                    metalness: 0.05,
+                });
+
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), panelMat);
+                panel.position.set(0, 0, -d / 2 + thick / 2);
+                panel.castShadow = true;
+                panel.receiveShadow = true;
+                cabinetGroup.add(panel);
+
+                if (niches > 0) {
+                    const nicheMat = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color(0x222233),
+                        roughness: 0.5,
+                        metalness: 0.1,
+                    });
+
+                    const nicheWidth = (w - 20) / niches;
+                    for (let i = 0; i < niches; i++) {
+                        const niche = new THREE.Mesh(
+                            new THREE.BoxGeometry(nicheWidth - 2, nicheH, 8),
+                            nicheMat
+                        );
+                        niche.position.set(-w / 2 + 10 + (nicheWidth * i) + nicheWidth / 2, 0, thick + 4);
+                        cabinetGroup.add(niche);
+
+                        if (hasShelves) {
+                            const shelf = new THREE.Mesh(
+                                new THREE.BoxGeometry(nicheWidth - 4, 1.5, 6),
+                                matShelf
+                            );
+                            shelf.position.set(-w / 2 + 10 + (nicheWidth * i) + nicheWidth / 2, -10, thick + 4);
+                            cabinetGroup.add(shelf);
+                        }
+
+                        if (hasLighting) {
+                            const lightMat = new THREE.MeshStandardMaterial({
+                                color: 0xffdd44,
+                                emissive: 0xffdd44,
+                                emissiveIntensity: 0.5,
+                                transparent: true,
+                                opacity: 0.8,
+                            });
+                            const light = new THREE.Mesh(
+                                new THREE.BoxGeometry(nicheWidth - 6, 0.5, 0.5),
+                                lightMat
+                            );
+                            light.position.set(-w / 2 + 10 + (nicheWidth * i) + nicheWidth / 2, 18, thick + 7);
+                            cabinetGroup.add(light);
+                        }
+                    }
+                }
+
+                if (panelwallType === 'texturizado') {
+                    const textureMat = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color(colors.front),
+                        roughness: 0.9,
+                        metalness: 0.01,
+                    });
+                    for (let i = 0; i < 20; i++) {
+                        const line = new THREE.Mesh(
+                            new THREE.BoxGeometry(w - 4, 0.3, 0.5),
+                            textureMat
+                        );
+                        line.position.set(0, -h / 2 + 2 + (i * (h - 4) / 20), -d / 2 + thick + 0.5);
+                        cabinetGroup.add(line);
+                    }
+                }
+
+                if (panelwallType === 'ripado') {
+                    const ripMat = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color(colors.front),
+                        roughness: 0.6,
+                        metalness: 0.02,
+                    });
+                    for (let i = 0; i < 15; i++) {
+                        const rip = new THREE.Mesh(
+                            new THREE.BoxGeometry(3, h - 4, 2),
+                            ripMat
+                        );
+                        rip.position.set(-w / 2 + 4 + (i * (w - 8) / 15), 0, -d / 2 + thick + 0.5);
+                        cabinetGroup.add(rip);
+                    }
+                }
+            }
+
+            function buildRack(h, w, d, thick, sideH, matShelf, matDoor, matHandle) {
+                const shelves = parseInt(inpRackShelves.value) || 3;
+                const hasDoors = toggleRackDoors.checked;
+                const spacing = sideH / (shelves + 1);
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, thick, d - thick), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    cabinetGroup.add(shelf);
+                }
+                if (hasDoors) {
+                    const doorW = w / 2 - 0.4;
+                    const doorH = h - 0.6;
+                    const doorThick = thick;
+                    const isOpen = toggleDoors.checked;
+                    const isBasculante = (doorMainType === 'basculante');
+
+                    for (let i = 0; i < 2; i++) {
+                        const doorPivot = new THREE.Group();
+                        const isLeft = (i === 0);
+                        const doorPosX = -(w / 2) + thick + (doorW * i);
+
+                        if (isBasculante) {
+                            doorPivot.position.set(doorPosX + doorW / 2, halfH - 0.3, d / 2);
+                        } else {
+                            doorPivot.position.set(doorPosX, 0, d / 2);
+                        }
+
+                        const door = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.2, doorH, doorThick), matDoor);
+                        if (isBasculante) {
+                            door.position.set(0, -doorH / 2 + 0.3, doorThick / 2);
+                        } else {
+                            door.position.set((isLeft ? doorW / 2 : -doorW / 2), 0, doorThick / 2);
+                        }
+                        door.castShadow = true;
+                        door.receiveShadow = true;
+                        doorPivot.add(door);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(doorW, doorH, isLeft);
+                        if (isBasculante) {
+                            handle.position.set(handlePos.x, handlePos.y - doorH / 2 + 0.3, doorThick / 2 + 0.5);
+                        } else {
+                            handle.position.set(handlePos.x, handlePos.y, doorThick / 2 + 0.5);
+                        }
+                        doorPivot.add(handle);
+                        handleMeshes.push(handle);
+
+                        cabinetGroup.add(doorPivot);
+
+                        let angle = 0;
+                        if (isOpen) {
+                            if (isBasculante) {
+                                angle = 0.4;
+                            } else {
+                                angle = (isLeft ? -0.65 : 0.65) * Math.PI;
+                            }
+                        }
+                        if (isBasculante) {
+                            doorPivot.rotation.x = angle;
+                        } else {
+                            doorPivot.rotation.y = angle;
+                        }
+                        doorPivots.push(doorPivot);
+                    }
+
+                    doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+                    doorCurrentAngle = doorTargetAngle;
+                }
+            }
+
+            function buildShelf(h, w, d, thick, sideH, matShelf) {
+                const shelfCount = 3;
+                const spacing = sideH / (shelfCount + 1);
+                for (let i = 1; i <= shelfCount; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, thick, d - thick), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    cabinetGroup.add(shelf);
+                }
+            }
+
+            function buildNightstand(h, w, d, thick, sideH, matDrawer, matDoor, matHandle) {
+                const drawersCount = parseInt(inpNightstandDrawers.value) || 2;
+                const hasDoor = toggleNightstandDoor.checked;
+                const isOpen = toggleDoors.checked;
+                const isDrawerOpen = toggleDrawers.checked;
+                const isBasculante = (doorMainType === 'basculante');
+
+                if (hasDoor) {
+                    const doorPivot = new THREE.Group();
+                    if (isBasculante) {
+                        doorPivot.position.set(0, halfH - 0.3, d / 2);
+                    } else {
+                        doorPivot.position.set(0, 0, d / 2);
+                    }
+
+                    const door = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 0.4, h - 0.6, thick), matDoor);
+                    if (isBasculante) {
+                        door.position.set(0, -h / 2 + 0.3, thick / 2);
+                    } else {
+                        door.position.set(0, 0, thick / 2);
+                    }
+                    door.castShadow = true;
+                    door.receiveShadow = true;
+                    doorPivot.add(door);
+
+                    const handle = createHandle(matHandle);
+                    const handlePos = getHandlePosition(w, h, true);
+                    if (isBasculante) {
+                        handle.position.set(handlePos.x, handlePos.y - h / 2 + 0.3, thick / 2 + 0.5);
+                    } else {
+                        handle.position.set(handlePos.x, handlePos.y, thick / 2 + 0.5);
+                    }
+                    doorPivot.add(handle);
+                    handleMeshes.push(handle);
+
+                    cabinetGroup.add(doorPivot);
+                    let angle = 0;
+                    if (isOpen) {
+                        if (isBasculante) {
+                            angle = 0.4;
+                        } else {
+                            angle = 0.65 * Math.PI;
+                        }
+                    }
+                    if (isBasculante) {
+                        doorPivot.rotation.x = angle;
+                    } else {
+                        doorPivot.rotation.y = angle;
+                    }
+                    doorPivots.push(doorPivot);
+
+                    doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+                    doorCurrentAngle = doorTargetAngle;
+                } else {
+                    const drawerHeight = sideH / drawersCount;
+                    for (let i = 0; i < drawersCount; i++) {
+                        const drawerGroup = new THREE.Group();
+                        const posY = -sideH / 2 + (drawerHeight * i) + drawerHeight / 2;
+                        const drawerMesh = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 1, drawerHeight - 0.5, d -
+                            thick - 0.5), matDrawer);
+                        drawerMesh.position.set(0, posY, 0);
+                        drawerMesh.castShadow = true;
+                        drawerMesh.receiveShadow = true;
+                        drawerGroup.add(drawerMesh);
+                        const front = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, drawerHeight - 0.3, 0.5),
+                            matDrawer);
+                        front.position.set(0, posY, d / 2 - 0.25);
+                        front.castShadow = true;
+                        front.receiveShadow = true;
+                        drawerGroup.add(front);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(w, drawerHeight, true);
+                        handle.position.set(handlePos.x, posY + handlePos.y, d / 2 + 0.5);
+                        drawerGroup.add(handle);
+                        handleMeshes.push(handle);
+
+                        drawerGroup.position.set(0, 0, isDrawerOpen ? (i + 1) * 3 : 0);
+                        cabinetGroup.add(drawerGroup);
+                        drawerMeshes.push(drawerGroup);
+                    }
+                    drawerTargetOffset = isDrawerOpen ? 10 : 0;
+                    drawerCurrentOffset = drawerTargetOffset;
+                }
+            }
+
+            function buildBathroom(h, w, d, thick, sideH, matDrawer, matDoor, matHandle) {
+                const units = parseInt(inpBathroomUnits.value) || 2;
+                const hasMirror = toggleMirror.checked;
+                const bathroomType = document.querySelector('#bathroom-type-group .btn-toggle.active')?.dataset
+                    .bathroomType || 'door';
+                const isOpen = toggleDoors.checked;
+                const isDrawerOpen = toggleDrawers.checked;
+                const isBasculante = (doorMainType === 'basculante');
+
+                if (bathroomType === 'door') {
+                    const doorWidth = (w - thick * 2) / units;
+                    const doorH = h - 0.6;
+                    const doorThick = thick;
+                    for (let i = 0; i < units; i++) {
+                        const doorPivot = new THREE.Group();
+                        const isLeft = (i % 2 === 0);
+                        const doorPosX = -(w / 2) + thick + (doorWidth * i) + (isLeft ? 0 : doorWidth);
+
+                        if (isBasculante) {
+                            doorPivot.position.set(doorPosX + doorWidth / 2, halfH - 0.3, d / 2);
+                        } else {
+                            doorPivot.position.set(doorPosX, 0, d / 2);
+                        }
+
+                        const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.2, doorH, doorThick), matDoor);
+                        if (isBasculante) {
+                            door.position.set(0, -doorH / 2 + 0.3, doorThick / 2);
+                        } else {
+                            door.position.set((isLeft ? doorWidth / 2 : -doorWidth / 2), 0, doorThick / 2);
+                        }
+                        door.castShadow = true;
+                        door.receiveShadow = true;
+                        doorPivot.add(door);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(doorWidth, doorH, isLeft);
+                        if (isBasculante) {
+                            handle.position.set(handlePos.x, handlePos.y - doorH / 2 + 0.3, doorThick / 2 + 0.5);
+                        } else {
+                            handle.position.set(handlePos.x, handlePos.y, doorThick / 2 + 0.5);
+                        }
+                        doorPivot.add(handle);
+                        handleMeshes.push(handle);
+
+                        cabinetGroup.add(doorPivot);
+
+                        let angle = 0;
+                        if (isOpen) {
+                            if (isBasculante) {
+                                angle = 0.4;
+                            } else {
+                                angle = (isLeft ? -0.65 : 0.65) * Math.PI;
+                            }
+                        }
+                        if (isBasculante) {
+                            doorPivot.rotation.x = angle;
+                        } else {
+                            doorPivot.rotation.y = angle;
+                        }
+                        doorPivots.push(doorPivot);
+                    }
+
+                    doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+                    doorCurrentAngle = doorTargetAngle;
+                } else {
+                    const drawerHeight = sideH / units;
+                    for (let i = 0; i < units; i++) {
+                        const drawerGroup = new THREE.Group();
+                        const posY = -sideH / 2 + (drawerHeight * i) + drawerHeight / 2;
+                        const drawerMesh = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 1, drawerHeight - 0.5, d -
+                            thick - 0.5), matDrawer);
+                        drawerMesh.position.set(0, posY, 0);
+                        drawerMesh.castShadow = true;
+                        drawerMesh.receiveShadow = true;
+                        drawerGroup.add(drawerMesh);
+                        const front = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2, drawerHeight - 0.3, 0.5),
+                            matDrawer);
+                        front.position.set(0, posY, d / 2 - 0.25);
+                        front.castShadow = true;
+                        front.receiveShadow = true;
+                        drawerGroup.add(front);
+
+                        const handle = createHandle(matHandle);
+                        const handlePos = getHandlePosition(w, drawerHeight, true);
+                        handle.position.set(handlePos.x, posY + handlePos.y, d / 2 + 0.5);
+                        drawerGroup.add(handle);
+                        handleMeshes.push(handle);
+
+                        drawerGroup.position.set(0, 0, isDrawerOpen ? (i + 1) * 3 : 0);
+                        cabinetGroup.add(drawerGroup);
+                        drawerMeshes.push(drawerGroup);
+                    }
+                    drawerTargetOffset = isDrawerOpen ? 10 : 0;
+                    drawerCurrentOffset = drawerTargetOffset;
+                }
+
+                if (hasMirror) {
+                    const mirrorMat = new THREE.MeshStandardMaterial({ color: 0x88ccff, roughness: 0.05, metalness: 0.9,
+                        emissive: new THREE.Color(0x446688), emissiveIntensity: 0.1 });
+                    const mirror = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 10, h + 20, 1), mirrorMat);
+                    mirror.position.set(0, h / 2 + 10, -d / 2 + thick + 0.5);
+                    cabinetGroup.add(mirror);
+                    const frameMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.5, roughness: 0.3 });
+                    const frame = new THREE.Mesh(new THREE.BoxGeometry(w - thick * 2 - 6, h + 24, 0.5), frameMat);
+                    frame.position.set(0, h / 2 + 10, -d / 2 + thick - 0.2);
+                    cabinetGroup.add(frame);
+                }
+            }
+
+            function buildClosetL(h, w, d, thick, sideH, matShelf) {
+                const l1 = parseFloat(inpClosetL1.value) || 150;
+                const l2 = parseFloat(inpClosetL2.value) || 120;
+                const shelves = parseInt(inpClosetShelves.value) || 3;
+                const spacing = sideH / (shelves + 1);
+
+                const group1 = new THREE.Group();
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(l1, thick, d), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    group1.add(shelf);
+                }
+                group1.position.set(-l1 / 2, 0, 0);
+                cabinetGroup.add(group1);
+
+                const group2 = new THREE.Group();
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(l2, thick, d), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    group2.add(shelf);
+                }
+                group2.position.set(l1 / 2, 0, -l2 / 2 + d / 2);
+                group2.rotation.y = -Math.PI / 2;
+                cabinetGroup.add(group2);
+            }
+
+            function buildClosetU(h, w, d, thick, sideH, matShelf) {
+                const u1 = parseFloat(inpClosetU1.value) || 150;
+                const u2 = parseFloat(inpClosetU2.value) || 150;
+                const u3 = parseFloat(inpClosetU3.value) || 120;
+                const shelves = parseInt(inpClosetUShelves.value) || 3;
+                const spacing = sideH / (shelves + 1);
+
+                const groupLeft = new THREE.Group();
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(u1, thick, d), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    groupLeft.add(shelf);
+                }
+                groupLeft.position.set(-u2 / 2 - u1 / 2, 0, 0);
+                cabinetGroup.add(groupLeft);
+
+                const groupRight = new THREE.Group();
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(u1, thick, d), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    groupRight.add(shelf);
+                }
+                groupRight.position.set(u2 / 2 + u1 / 2, 0, 0);
+                cabinetGroup.add(groupRight);
+
+                const groupBack = new THREE.Group();
+                for (let i = 1; i <= shelves; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(u2, thick, d), matShelf);
+                    shelf.position.set(0, -sideH / 2 + (spacing * i), 0);
+                    shelf.castShadow = true;
+                    shelf.receiveShadow = true;
+                    groupBack.add(shelf);
+                }
+                groupBack.position.set(0, 0, -u3 / 2 + d / 2);
+                cabinetGroup.add(groupBack);
+            }
+
+            // ============================================================
+            //  CRIAR PUXADOR
+            // ============================================================
+            function createHandle(matHandle) {
+                const group = new THREE.Group();
+
+                switch (handleType) {
+                    case 'gola':
+                        const gola = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 8, 8), matHandle);
+                        gola.rotation.x = Math.PI / 2;
+                        group.add(gola);
+                        break;
+                    case 'alca':
+                        const alca = new THREE.Mesh(new THREE.TorusGeometry(2, 0.8, 8, 12), matHandle);
+                        alca.rotation.x = Math.PI / 2;
+                        group.add(alca);
+                        break;
+                    case 'barra':
+                        const barra = new THREE.Mesh(new THREE.BoxGeometry(8, 0.8, 1.5), matHandle);
+                        group.add(barra);
+                        break;
+                    case 'embutido':
+                        const embutido = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 2), matHandle);
+                        embutido.position.z = -0.5;
+                        group.add(embutido);
+                        break;
+                    case 'minimal':
+                        const minimal = new THREE.Mesh(new THREE.BoxGeometry(6, 0.5, 1), matHandle);
+                        group.add(minimal);
+                        break;
+                    case 'perfil':
+                        const perfil = new THREE.Mesh(new THREE.BoxGeometry(10, 0.6, 1.2), matHandle);
+                        group.add(perfil);
+                        const perfil2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 1.2), matHandle);
+                        perfil2.position.x = 4.7;
+                        group.add(perfil2);
+                        const perfil3 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 1.2), matHandle);
+                        perfil3.position.x = -4.7;
+                        group.add(perfil3);
+                        break;
+                    default:
+                        const defaultHandle = new THREE.Mesh(new THREE.BoxGeometry(6, 0.8, 1.5), matHandle);
+                        group.add(defaultHandle);
+                }
+
+                return group;
+            }
+
+            // ============================================================
+            //  POSIÇÃO DO PUXADOR
+            // ============================================================
+            function getHandlePosition(width, height, isLeft) {
+                const margin = 0.3;
+                let x = 0,
+                    y = 0;
+
+                switch (handlePosition) {
+                    case 'center':
+                        x = isLeft ? width / 4 : -width / 4;
+                        y = 0;
+                        break;
+                    case 'top':
+                        x = 0;
+                        y = height / 2 - margin;
+                        break;
+                    case 'bottom':
+                        x = 0;
+                        y = -height / 2 + margin;
+                        break;
+                    case 'left':
+                        x = -width / 2 + margin + 0.5;
+                        y = 0;
+                        break;
+                    case 'right':
+                        x = width / 2 - margin - 0.5;
+                        y = 0;
+                        break;
+                    default:
+                        x = isLeft ? width / 4 : -width / 4;
+                        y = 0;
+                }
+
+                return { x, y };
+            }
+
+            // ============================================================
+            //  CÁLCULOS COMPLETOS
+            // ============================================================
+            function updateAllCalculations() {
+                const h = parseFloat(inpAltura.value) || 75;
+                const w = parseFloat(inpLargura.value) || 80;
+                const d = parseFloat(inpProf.value) || 40;
+                const thick = thickness / 10;
+
+                let totalArea = 0;
+                let pieces = [];
+                let totalHandles = 0;
+                let totalSlides = 0;
+
+                // Estrutura base
+                const baseArea = w * d * 2 + (h - thick * 2) * d * 2 + (w - thick * 2) * (h - thick * 2);
+                totalArea += baseArea;
+
+                pieces.push({ name: 'Topo', qty: 1, dim: `${w}x${d}` });
+                pieces.push({ name: 'Base', qty: 1, dim: `${w}x${d}` });
+                pieces.push({ name: 'Lateral Esq.', qty: 1, dim: `${h}x${d}` });
+                pieces.push({ name: 'Lateral Dir.', qty: 1, dim: `${h}x${d}` });
+                pieces.push({ name: 'Fundo', qty: 1, dim: `${w - thick*2}x${h - thick*2}` });
+
+                if (feetType !== 'none') {
+                    pieces.push({ name: 'Pés', qty: 4, dim: `2x${feetType === 'short' ? 3 : feetType === 'tall' ? 8 : 5}` });
+                }
+
+                switch (currentModule) {
+                    case 'upper':
+                    case 'lower': {
+                        const spans = parseInt(inpSpans.value) || 2;
+                        const doorsPerSpan = parseInt(inpDoorsPerSpan.value) || 2;
+                        const shelvesPerSpan = parseInt(inpShelvesPerSpan.value) || 1;
+                        const totalDoors = spans * doorsPerSpan;
+                        const spanWidth = (w - thick * 2) / spans;
+                        const doorWidth = (w - thick * 2) / totalDoors;
+
+                        for (let i = 1; i < spans; i++) {
+                            pieces.push({ name: `Divisória ${i}`, qty: 1, dim: `${h}x${d}` });
+                        }
+                        for (let s = 0; s < spans; s++) {
+                            for (let p = 1; p <= shelvesPerSpan; p++) {
+                                pieces.push({ name: `Prateleira ${s+1}-${p}`, qty: 1, dim: `${spanWidth}x${d}` });
+                            }
+                        }
+                        for (let i = 0; i < totalDoors; i++) {
+                            pieces.push({ name: `Porta ${i+1}`, qty: 1, dim: `${doorWidth}x${h}` });
+                            totalHandles++;
+                        }
+                        totalArea += spanWidth * (d - thick) * spans * shelvesPerSpan;
+                        totalArea += doorWidth * h * totalDoors;
+                        break;
+                    }
+                    case 'drawer': {
+                        const drawers = parseInt(inpDrawers.value) || 3;
+                        for (let i = 0; i < drawers; i++) {
+                            pieces.push({ name: `Gaveta ${i+1}`, qty: 1, dim: `${w}x${d}` });
+                            pieces.push({ name: `Frente ${i+1}`, qty: 1, dim: `${w}x${(h - thick*2)/drawers}` });
+                            totalHandles++;
+                            totalSlides += 2;
+                        }
+                        totalArea += (w - thick * 2) * (d - thick) * drawers;
+                        break;
+                    }
+                    case 'wardrobe': {
+                        const wDoors = parseInt(inpWardrobeDoors.value) || 4;
+                        const wShelves = parseInt(inpWardrobeShelves.value) || 2;
+                        const wDrawers = parseInt(inpWardrobeDrawers.value) || 2;
+                        const wDoorWidth = (w - thick * 2) / wDoors;
+
+                        for (let i = 0; i < wDoors; i++) {
+                            pieces.push({ name: `Porta ${i+1}`, qty: 1, dim: `${wDoorWidth}x${h}` });
+                            totalHandles++;
+                        }
+                        for (let i = 1; i <= wShelves; i++) {
+                            pieces.push({ name: `Prateleira ${i}`, qty: 1, dim: `${w}x${d}` });
+                        }
+                        for (let i = 0; i < wDrawers; i++) {
+                            pieces.push({ name: `Gaveta ${i+1}`, qty: 1, dim: `${w}x${d}` });
+                            totalHandles++;
+                            totalSlides += 2;
+                        }
+                        totalArea += wDoorWidth * h * wDoors;
+                        totalArea += w * d * wShelves;
+                        totalArea += w * d * wDrawers;
+                        break;
+                    }
+                    case 'tvpanel': {
+                        const tvH = parseInt(inpTvHeight.value) || 60;
+                        const tvW = parseInt(inpTvWidth.value) || 100;
+                        pieces.push({ name: 'Painel Fundo', qty: 1, dim: `${w}x${h}` });
+                        pieces.push({ name: 'Moldura TV', qty: 1, dim: `${tvW+4}x${tvH+4}` });
+                        const nicheCount = parseInt(inpTvNiches.value) || 2;
+                        for (let i = 0; i < nicheCount; i++) {
+                            pieces.push({ name: `Nicho ${i+1}`, qty: 1, dim: `30x25` });
+                        }
+                        if (toggleTvDrawers.checked) {
+                            pieces.push({ name: 'Base Gavetas', qty: 1, dim: `${w}x20` });
+                            pieces.push({ name: 'Gaveta 1', qty: 1, dim: `${w/2}x6` });
+                            pieces.push({ name: 'Gaveta 2', qty: 1, dim: `${w/2}x6` });
+                            totalHandles += 2;
+                            totalSlides += 4;
+                            totalArea += w * 20 * 2;
+                        }
+                        totalArea += w * h;
+                        totalArea += tvW * tvH * 0.1;
+                        totalArea += nicheCount * 30 * 25 * 0.01;
+                        break;
+                    }
+                    case 'panelwall': {
+                        const niches = parseInt(inpPanelwallNiches.value) || 3;
+                        pieces.push({ name: 'Painel', qty: 1, dim: `${w}x${h}` });
+                        for (let i = 0; i < niches; i++) {
+                            pieces.push({ name: `Nicho ${i+1}`, qty: 1, dim: `${(w-20)/niches-2}x30` });
+                            if (togglePanelwallShelves.checked) {
+                                pieces.push({ name: `Prateleira ${i+1}`, qty: 1, dim: `${(w-20)/niches-4}x6` });
+                            }
+                        }
+                        totalArea += w * h;
+                        totalArea += niches * 30 * 8;
+                        break;
+                    }
+                    case 'rack': {
+                        const rShelves = parseInt(inpRackShelves.value) || 3;
+                        for (let i = 1; i <= rShelves; i++) {
+                            pieces.push({ name: `Prateleira ${i}`, qty: 1, dim: `${w}x${d}` });
+                        }
+                        if (toggleRackDoors.checked) {
+                            pieces.push({ name: 'Porta 1', qty: 1, dim: `${w/2}x${h}` });
+                            pieces.push({ name: 'Porta 2', qty: 1, dim: `${w/2}x${h}` });
+                            totalHandles += 2;
+                            totalArea += (w / 2) * h * 2;
+                        }
+                        totalArea += w * d * rShelves;
+                        break;
+                    }
+                    case 'shelf': {
+                        for (let i = 1; i <= 3; i++) {
+                            pieces.push({ name: `Prateleira ${i}`, qty: 1, dim: `${w}x${d}` });
+                        }
+                        totalArea += w * d * 3;
+                        break;
+                    }
+                    case 'nightstand': {
+                        const nDrawers = parseInt(inpNightstandDrawers.value) || 2;
+                        if (toggleNightstandDoor.checked) {
+                            pieces.push({ name: 'Porta', qty: 1, dim: `${w}x${h}` });
+                            totalHandles++;
+                            totalArea += w * h;
+                        } else {
+                            for (let i = 0; i < nDrawers; i++) {
+                                pieces.push({ name: `Gaveta ${i+1}`, qty: 1, dim: `${w}x${d}` });
+                                totalHandles++;
+                                totalSlides += 2;
+                            }
+                            totalArea += w * d * nDrawers;
+                        }
+                        break;
+                    }
+                    case 'bathroom': {
+                        const bUnits = parseInt(inpBathroomUnits.value) || 2;
+                        if (bathroomType === 'door') {
+                            const bDoorWidth = (w - thick * 2) / bUnits;
+                            for (let i = 0; i < bUnits; i++) {
+                                pieces.push({ name: `Porta ${i+1}`, qty: 1, dim: `${bDoorWidth}x${h}` });
+                                totalHandles++;
+                            }
+                            totalArea += bDoorWidth * h * bUnits;
+                        } else {
+                            for (let i = 0; i < bUnits; i++) {
+                                pieces.push({ name: `Gaveta ${i+1}`, qty: 1, dim: `${w}x${d}` });
+                                totalHandles++;
+                                totalSlides += 2;
+                            }
+                            totalArea += w * d * bUnits;
+                        }
+                        if (toggleMirror.checked) {
+                            pieces.push({ name: 'Espelho', qty: 1, dim: `${w}x${h+20}` });
+                            totalArea += w * (h + 20);
+                        }
+                        break;
+                    }
+                    case 'closetL': {
+                        const l1 = parseFloat(inpClosetL1.value) || 150;
+                        const l2 = parseFloat(inpClosetL2.value) || 120;
+                        const cShelves = parseInt(inpClosetShelves.value) || 3;
+                        for (let i = 1; i <= cShelves; i++) {
+                            pieces.push({ name: `Prateleira L1-${i}`, qty: 1, dim: `${l1}x${d}` });
+                            pieces.push({ name: `Prateleira L2-${i}`, qty: 1, dim: `${l2}x${d}` });
+                        }
+                        totalArea += l1 * d * cShelves;
+                        totalArea += l2 * d * cShelves;
+                        break;
+                    }
+                    case 'closetU': {
+                        const u1 = parseFloat(inpClosetU1.value) || 150;
+                        const u2 = parseFloat(inpClosetU2.value) || 150;
+                        const u3 = parseFloat(inpClosetU3.value) || 120;
+                        const uShelves = parseInt(inpClosetUShelves.value) || 3;
+                        for (let i = 1; i <= uShelves; i++) {
+                            pieces.push({ name: `Prateleira L1-${i}`, qty: 1, dim: `${u1}x${d}` });
+                            pieces.push({ name: `Prateleira L2-${i}`, qty: 1, dim: `${u1}x${d}` });
+                            pieces.push({ name: `Prateleira Fundo-${i}`, qty: 1, dim: `${u2}x${d}` });
+                        }
+                        totalArea += u1 * d * uShelves * 2;
+                        totalArea += u2 * d * uShelves;
+                        break;
+                    }
+                }
+
+                const areaM2 = totalArea / 10000;
+                const sheetArea = 2.20 * 2.80;
+                const sheetsNeeded = Math.ceil(areaM2 / sheetArea);
+                const yieldPercent = (areaM2 / (sheetsNeeded * sheetArea)) * 100;
+
+                // Preços por marca
+                const brandPrice = parseFloat(document.getElementById(`price-${currentBrand}`)?.value) || brandPrices[
+                currentBrand] || 52.00;
+                const costCutting = parseFloat(document.getElementById('cost-cutting').value) || 50.00;
+                const costAssembly = parseFloat(document.getElementById('cost-assembly').value) || 40.00;
+                const costFilament = parseFloat(document.getElementById('cost-filament').value) || 2.50;
+                const priceHandle = parseFloat(document.getElementById('price-handle')?.value) || 15.00;
+                const priceSlide = parseFloat(document.getElementById('price-slide')?.value) || 25.00;
+                const profitMargin = parseFloat(document.getElementById('profit-margin').value) || 30;
+
+                const mdfCost = areaM2 * brandPrice * 1.3;
+                const handlesCost = totalHandles * priceHandle;
+                const slidesCost = totalSlides * priceSlide;
+                const filamentCost = (h + w + d) / 100 * costFilament * 2;
+                const cuttingCost = (totalArea / 10000) * 30 * (costCutting / 50);
+                const assemblyCost = (totalArea / 10000) * 20 * (costAssembly / 40);
+                const rawTotal = mdfCost + handlesCost + slidesCost + filamentCost + cuttingCost + assemblyCost;
+                const profit = rawTotal * (profitMargin / 100);
+                const finalPrice = rawTotal + profit;
+
+                document.getElementById('budget-brand').textContent = currentBrand.charAt(0).toUpperCase() + currentBrand
+                    .slice(1);
+                document.getElementById('mdf-pieces').textContent = pieces.length;
+                document.getElementById('mdf-area').textContent = areaM2.toFixed(2) + ' m²';
+                document.getElementById('mdf-sheets').textContent = sheetsNeeded;
+                document.getElementById('mdf-yield').textContent = yieldPercent.toFixed(1) + '%';
+                document.getElementById('mdf-cost-sheet').textContent = 'R$ ' + (brandPrice * sheetArea).toFixed(2);
+
+                const piecesList = document.getElementById('pieces-list');
+                piecesList.innerHTML = pieces.map(p =>
+                    `<div class="piece-item"><span class="name">${p.name} (${p.dim})</span><span class="qty">${p.qty}x</span></div>`
+                ).join('');
+
+                const sheetVisual = document.getElementById('sheet-visual');
+                if (pieces.length > 0) {
+                    const colors_sheet = ['#ff5533', '#33ccff', '#33cc88', '#ffcc33', '#cc66ff', '#ff6699', '#66ccff'];
+                    sheetVisual.innerHTML = pieces.slice(0, 20).map((p, i) =>
+                        `<div class="sheet-piece" style="background:${colors_sheet[i % colors_sheet.length]}">${p.name.substring(0,3)}</div>`
+                    ).join('');
+                    if (pieces.length > 20) {
+                        sheetVisual.innerHTML +=
+                            `<div class="sheet-piece" style="background:#666;">+${pieces.length-20}</div>`;
+                    }
+                } else {
+                    sheetVisual.innerHTML = '<span style="font-size:0.7rem;color:#888;">Nenhuma peça renderizada</span>';
+                }
+
+                document.getElementById('budget-area').textContent = areaM2.toFixed(2) + ' m²';
+                document.getElementById('budget-mdf').textContent = 'R$ ' + mdfCost.toFixed(2);
+                document.getElementById('budget-handles').textContent = 'R$ ' + handlesCost.toFixed(2);
+                document.getElementById('budget-slides').textContent = 'R$ ' + slidesCost.toFixed(2);
+                document.getElementById('budget-filament').textContent = 'R$ ' + filamentCost.toFixed(2);
+                document.getElementById('budget-cutting').textContent = 'R$ ' + cuttingCost.toFixed(2);
+                document.getElementById('budget-assembly').textContent = 'R$ ' + assemblyCost.toFixed(2);
+                document.getElementById('budget-raw').textContent = 'R$ ' + rawTotal.toFixed(2);
+                document.getElementById('budget-profit').textContent = 'R$ ' + profit.toFixed(2) + ` (${profitMargin}%)`;
+                document.getElementById('budget-final').textContent = 'R$ ' + finalPrice.toFixed(2);
+            }
+
+            // ============================================================
+            //  ANIMAÇÕES E CONTROLES
+            // ============================================================
+            function animateDoors() {
+                const isOpen = toggleDoors.checked;
+                doorsOpen = isOpen;
+                const isBasculante = (doorMainType === 'basculante');
+                doorTargetAngle = isOpen ? (isBasculante ? 0.4 : Math.PI * 0.65) : 0;
+            }
+
+            function animateDrawers() {
+                const isOpen = toggleDrawers.checked;
+                drawersOpen = isOpen;
+                drawerTargetOffset = isOpen ? 15 : 0;
+            }
+
+            function toggleViewMode() {
+                is3D = !is3D;
+                btnViewMode.textContent = is3D ? '🎯 3D' : '🎯 2D';
+                if (is3D) {
+                    camera.position.set(130, 100, 180);
+                    controls.enableRotate = true;
+                    controls.enableZoom = true;
+                    controls.enablePan = true;
+                } else {
+                    camera.position.set(0, 0, 220);
+                    controls.enableRotate = false;
+                    controls.enableZoom = true;
+                    controls.enablePan = true;
+                }
+                controls.target.set(0, 0, 0);
+                controls.update();
+            }
+
+            function resetCamera() {
+                if (is3D) {
+                    camera.position.set(130, 100, 180);
+                } else {
+                    camera.position.set(0, 0, 220);
+                }
+                controls.target.set(0, 0, 0);
+                controls.update();
+            }
+
+            function exportReport() {
+                const area = document.getElementById('mdf-area').textContent;
+                const sheets = document.getElementById('mdf-sheets').textContent;
+                const pieces = document.getElementById('mdf-pieces').textContent;
+                const yield_pct = document.getElementById('mdf-yield').textContent;
+                const finalPrice = document.getElementById('budget-final').textContent;
+
+                const piecesList = document.getElementById('pieces-list').innerHTML;
+                const moduleName = moduleNames[currentModule] || 'Módulo';
+
+                alert(
+                    `📄 RELATÓRIO COMPLETO - MONTE CERTO\n\n` +
+                    `📐 Módulo: ${moduleName}\n` +
+                    `📏 Dimensões: ${inpAltura.value}cm (A) x ${inpLargura.value}cm (L) x ${inpProf.value}cm (P)\n` +
+                    `📏 Espessura: ${thickness}mm\n` +
+                    `🎨 Cores: Fundo ${colors.back} | Corpo ${colors.body} | Frente ${colors.front}\n` +
+                    `🔹 Acabamento: ${currentTexture}\n` +
+                    `🔸 Puxador: ${handleType} (${handlePosition})\n` +
+                    `🪵 Marca: ${currentBrand.toUpperCase()}\n` +
+                    `🦶 Pés: ${feetType}\n` +
+                    `📦 Tamponamento: ${tampingType}\n` +
+                    `📋 Fundo: ${backType}\n` +
+                    `🔧 Corrediça: ${slideType}\n` +
+                    `🚪 Porta: ${doorMainType}\n` +
+                    `📐 Perfil: ${profileType}\n\n` +
+                    `📊 PLANO DE CORTE\n` +
+                    `Peças: ${pieces}\n` +
+                    `Área Total: ${area}\n` +
+                    `Chapas 2,20x2,80m: ${sheets}\n` +
+                    `Aproveitamento: ${yield_pct}\n\n` +
+                    `💰 ORÇAMENTO\n` +
+                    `Preço Final: ${finalPrice}\n\n` +
+                    `📋 LISTA DE PEÇAS\n` +
+                    `${piecesList}\n\n` +
+                    `✅ Projeto gerado com sucesso!`
+                );
+            }
+
+            // ============================================================
+            //  EVENTOS
+            // ============================================================
+            function setupEventListeners() {
+                inpAltura.addEventListener('change', buildCabinet);
+                inpLargura.addEventListener('change', buildCabinet);
+                inpProf.addEventListener('change', buildCabinet);
+
+                document.querySelectorAll('#module-configs input').forEach(el => {
+                    el.addEventListener('change', buildCabinet);
+                });
+
+                document.querySelectorAll('#module-configs .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const parent = this.closest('.btn-toggle-group');
+                        parent.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+
+                        if (parent.id === 'door-type-group') {
+                            doorType = this.dataset.doorType;
+                        }
+                        if (parent.id === 'panel-type-group') {
+                            panelType = this.dataset.panelType;
+                            document.getElementById('tv-niche-config').style.display =
+                                panelType === 'sem-nichos' ? 'none' : 'block';
+                        }
+                        if (parent.id === 'panelwall-type-group') {
+                            panelwallType = this.dataset.panelwallType;
+                        }
+                        if (parent.id === 'bathroom-type-group') {
+                            bathroomType = this.dataset.bathroomType;
+                        }
+
+                        buildCabinet();
+                    });
+                });
+
+                toggleDoors.addEventListener('change', animateDoors);
+                toggleDrawers.addEventListener('change', animateDrawers);
+                toggleTvDrawers.addEventListener('change', buildCabinet);
+                toggleRackDoors.addEventListener('change', buildCabinet);
+                toggleNightstandDoor.addEventListener('change', buildCabinet);
+                toggleMirror.addEventListener('change', buildCabinet);
+                togglePanelwallShelves.addEventListener('change', buildCabinet);
+                togglePanelwallLighting.addEventListener('change', buildCabinet);
+
+                btnViewMode.addEventListener('click', toggleViewMode);
+                btnResetCamera.addEventListener('click', resetCamera);
+                btnExport.addEventListener('click', exportReport);
+
+                // Cores
+                document.querySelectorAll('.color-swatch[data-part]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const part = this.dataset.part;
+                        const parent = this.closest('.color-selector-group');
+                        parent.querySelectorAll('.color-swatch').forEach(e => e.classList.remove('active'));
+                        this.classList.add('active');
+                        colors[part] = this.dataset.color;
+                        buildCabinet();
+                    });
+                });
+
+                // Marcas de MDF
+                document.querySelectorAll('.mdf-brand').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('.mdf-brand').forEach(e => e.classList.remove('active'));
+                        this.classList.add('active');
+                        currentBrand = this.dataset.brand;
+                        buildCabinet();
+                    });
+                });
+
+                // Texturas
+                document.querySelectorAll('#texture-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#texture-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        currentTexture = this.dataset.texture;
+                        buildCabinet();
+                    });
+                });
+
+                // Espessura
+                document.querySelectorAll('#thickness-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#thickness-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        thickness = parseInt(this.dataset.thickness);
+                        buildCabinet();
+                    });
+                });
+
+                // Pés
+                document.querySelectorAll('#feet-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#feet-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        feetType = this.dataset.feet;
+                        buildCabinet();
+                    });
+                });
+
+                // Tamponamento
+                document.querySelectorAll('#tamping-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#tamping-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        tampingType = this.dataset.tamping;
+                        buildCabinet();
+                    });
+                });
+
+                // Tipo de Fundo
+                document.querySelectorAll('#back-type-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#back-type-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        backType = this.dataset.backType;
+                        buildCabinet();
+                    });
+                });
+
+                // Corrediça
+                document.querySelectorAll('#slide-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#slide-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        slideType = this.dataset.slide;
+                        buildCabinet();
+                    });
+                });
+
+                // Tipo de Porta Principal
+                document.querySelectorAll('#door-type-main .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#door-type-main .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        doorMainType = this.dataset.doorMain;
+                        animateDoors();
+                        buildCabinet();
+                    });
+                });
+
+                // Perfil Cava/Fechamento
+                document.querySelectorAll('#profile-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#profile-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        profileType = this.dataset.profile;
+                        buildCabinet();
+                    });
+                });
+
+                // Puxador
+                document.querySelectorAll('#handle-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#handle-group .btn-toggle').forEach(e => e.classList
+                            .remove('active'));
+                        this.classList.add('active');
+                        handleType = this.dataset.handle;
+                        document.getElementById('handle-preview').textContent = handleIcons[handleType] ||
+                            '🔘';
+                        buildCabinet();
+                    });
+                });
+
+                // Posição do Puxador
+                document.querySelectorAll('#handle-position-group .btn-toggle').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('#handle-position-group .btn-toggle').forEach(e => e
+                            .classList.remove('active'));
+                        this.classList.add('active');
+                        handlePosition = this.dataset.handlePos;
+                        buildCabinet();
+                    });
+                });
+
+                // Módulos
+                document.querySelectorAll('[data-module]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('[data-module]').forEach(e => e.classList.remove('active'));
+                        this.classList.add('active');
+                        currentModule = this.dataset.module;
+                        currentModuleName.textContent = moduleNames[currentModule] || 'Módulo';
+
+                        document.querySelectorAll('.module-config').forEach(c => c.style.display = 'none');
+                        document.querySelectorAll(
+                            `.module-config[data-module="${currentModule}"]`).forEach(c => c.style.display =
+                            'flex');
+                        if (currentModule === 'upper' || currentModule === 'lower') {
+                            document.querySelectorAll(
+                                '.module-config[data-module="upper"], .module-config[data-module="lower"]'
+                                ).forEach(c => c.style.display = 'flex');
+                        }
+
+                        buildCabinet();
+                    });
+                });
+
+                // Ambientes
+                document.querySelectorAll('[data-environment]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        document.querySelectorAll('[data-environment]').forEach(e => e.classList.remove(
+                            'active'));
+                        this.classList.add('active');
+
+                        const env = this.dataset.environment;
+                        const moduleMap = {
+                            'kitchen': ['upper', 'lower', 'drawer'],
+                            'living': ['tvpanel', 'panelwall', 'rack', 'shelf'],
+                            'bedroom': ['wardrobe', 'nightstand'],
+                            'closet': ['closetL', 'closetU'],
+                            'bathroom': ['bathroom']
+                        };
+
+                        document.querySelectorAll('[data-module]').forEach(btn => {
+                            const mod = btn.dataset.module;
+                            if (moduleMap[env] && moduleMap[env].includes(mod)) {
+                                btn.style.display = 'block';
+                            } else {
+                                btn.style.display = 'none';
+                            }
+                        });
+
+                        const firstModule = moduleMap[env] ? moduleMap[env][0] : 'upper';
+                        document.querySelector(`[data-module="${firstModule}"]`)?.click();
+                    });
+                });
+
+                document.querySelectorAll('#tab-budget input').forEach(el => {
+                    el.addEventListener('change', updateAllCalculations);
+                });
+
+                document.querySelectorAll('.module-config').forEach(c => c.style.display = 'none');
+                document.querySelectorAll('.module-config[data-module="upper"]').forEach(c => c.style.display = 'flex');
+                document.getElementById('tv-niche-config').style.display = 'block';
+            }
+
+            // ============================================================
+            //  RESIZE E ANIMAÇÃO
+            // ============================================================
+            function onResize() {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                if (width > 0 && height > 0) {
+                    camera.aspect = width / height;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(width, height);
+                }
+            }
+
+            function animate() {
+                animationFrame = requestAnimationFrame(animate);
+
+                if (doorPivots.length > 0) {
+                    const diff = doorTargetAngle - doorCurrentAngle;
+                    if (Math.abs(diff) > 0.001) {
+                        doorCurrentAngle += diff * 0.12;
+                        const isBasculante = (doorMainType === 'basculante');
+                        doorPivots.forEach((pivot, index) => {
+                            const isLeft = (index % 2 === 0);
+                            if (isBasculante) {
+                                pivot.rotation.x = doorCurrentAngle;
+                            } else {
+                                pivot.rotation.y = (isLeft ? -1 : 1) * doorCurrentAngle;
+                            }
+                        });
+                    } else if (doorCurrentAngle !== doorTargetAngle) {
+                        doorCurrentAngle = doorTargetAngle;
+                        const isBasculante = (doorMainType === 'basculante');
+                        doorPivots.forEach((pivot, index) => {
+                            const isLeft = (index % 2 === 0);
+                            if (isBasculante) {
+                                pivot.rotation.x = doorCurrentAngle;
+                            } else {
+                                pivot.rotation.y = (isLeft ? -1 : 1) * doorCurrentAngle;
+                            }
+                        });
+                    }
+                }
+
+                if (drawerMeshes.length > 0) {
+                    const diff = drawerTargetOffset - drawerCurrentOffset;
+                    if (Math.abs(diff) > 0.01) {
+                        drawerCurrentOffset += diff * 0.1;
+                        drawerMeshes.forEach((mesh, index) => {
+                            mesh.position.z = (index + 1) * 0.5 * drawerCurrentOffset / 15;
+                        });
+                    } else if (drawerCurrentOffset !== drawerTargetOffset) {
+                        drawerCurrentOffset = drawerTargetOffset;
+                        drawerMeshes.forEach((mesh, index) => {
+                            mesh.position.z = (index + 1) * 0.5 * drawerCurrentOffset / 15;
+                        });
+                    }
+                }
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            // ============================================================
+            //  INICIAR
+            // ============================================================
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+            window.addEventListener('beforeunload', function() {
+                if (animationFrame) {
+                    cancelAnimationFrame(animationFrame);
+                }
+                if (renderer) {
+                    renderer.dispose();
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
